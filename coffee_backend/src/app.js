@@ -9,7 +9,11 @@ const app = express();
 const routes = require('./routes');
 
 // ==================== MIDDLEWARES CƠ BẢN ====================
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
