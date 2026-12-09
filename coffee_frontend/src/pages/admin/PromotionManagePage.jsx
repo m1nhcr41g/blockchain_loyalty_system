@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Plus, Pencil, Ban, CheckCircle } from 'lucide-react';
+import { Plus, Pencil, Ban, CheckCircle, Coffee } from 'lucide-react';
 import promotionApi from '../../api/promotionApi';
 import './ProductPages.css';
+
+const API_BASE = 'http://localhost:5000';
 
 export default function PromotionManagePage() {
   const navigate = useNavigate();
@@ -50,13 +52,20 @@ export default function PromotionManagePage() {
     }
   };
 
+  const resolveImg = (url) => {
+    if (!url) return '';
+    return url.startsWith('http') ? url : `${API_BASE}${url}`;
+  };
+
   const formatDate = (dateStr) => {
     if (!dateStr) return '—';
     return new Date(dateStr).toLocaleDateString('vi-VN');
   };
 
   const filtered = promotions.filter((item) => {
-    const matchName = (item.promotionName || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const matchName =
+      (item.promotionName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (item.productName || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchStatus = statusFilter ? item.status === statusFilter : true;
     return matchName && matchStatus;
   });
@@ -69,11 +78,11 @@ export default function PromotionManagePage() {
     <div>
       <div className="page-top-bar">
         <div>
-          <h2 className="page-heading">Promotions Management</h2>
-          <p className="page-subtext">Manage bonus point campaigns and product promotions.</p>
+          <h2 className="page-heading">Quản lý khuyến mãi</h2>
+          <p className="page-subtext">Quản lý các chương trình cộng điểm thưởng và khuyến mãi sản phẩm.</p>
         </div>
         <Link to="/admin/promotions/add" className="btn-gold">
-          <Plus size={18} /> Add New Promotion
+          <Plus size={18} /> Thêm khuyến mãi
         </Link>
       </div>
 
@@ -83,8 +92,8 @@ export default function PromotionManagePage() {
           <input
             type="text"
             className="form-control"
-            style={{ maxWidth: '320px' }}
-            placeholder="Search promotion by name..."
+            style={{ maxWidth: '340px' }}
+            placeholder="Tìm theo tên khuyến mãi hoặc sản phẩm..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -94,43 +103,80 @@ export default function PromotionManagePage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="">All Status</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
+            <option value="">Tất cả trạng thái</option>
+            <option value="ACTIVE">Đang áp dụng</option>
+            <option value="INACTIVE">Ngừng áp dụng</option>
           </select>
         </div>
 
         <table className="clean-table">
           <thead>
             <tr>
-              <th>Promotion Name</th>
-              <th>Applied Product</th>
-              <th>Bonus Points</th>
-              <th>Duration</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th>Tên khuyến mãi</th>
+              <th>Sản phẩm áp dụng</th>
+              <th>Điểm thưởng</th>
+              <th>Thời gian áp dụng</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
                 <td colSpan="6" style={{ textAlign: 'center', padding: '24px' }}>
-                  Loading promotions...
+                  Đang tải danh sách khuyến mãi...
                 </td>
               </tr>
             ) : paginatedItems.length === 0 ? (
               <tr>
                 <td colSpan="6" style={{ textAlign: 'center', padding: '24px', color: '#8c7a6b' }}>
-                  No promotions found.
+                  Không tìm thấy chương trình khuyến mãi nào.
                 </td>
               </tr>
             ) : (
               paginatedItems.map((item) => {
                 const active = item.status === 'ACTIVE';
+                const imgSrc = resolveImg(item.productImageUrl || item.imageUrl);
+
                 return (
                   <tr key={item.promotionId}>
                     <td style={{ fontWeight: 600 }}>{item.promotionName}</td>
-                    <td>{item.productName || item.productId}</td>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        {imgSrc ? (
+                          <img
+                            src={imgSrc}
+                            alt={item.productName}
+                            style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '8px',
+                              objectFit: 'cover',
+                              border: '1px solid #ede4d7',
+                              flexShrink: 0,
+                            }}
+                          />
+                        ) : (
+                          <div
+                            style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '8px',
+                              backgroundColor: '#f6efe4',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <Coffee size={18} color="#9a6b16" />
+                          </div>
+                        )}
+                        <span style={{ fontWeight: 500, color: '#2c1810' }}>
+                          {item.productName || item.productId}
+                        </span>
+                      </div>
+                    </td>
                     <td>
                       <span
                         style={{
@@ -142,7 +188,7 @@ export default function PromotionManagePage() {
                           fontSize: '13px',
                         }}
                       >
-                        +{item.bonusPoint} pts
+                        +{item.bonusPoint} điểm
                       </span>
                     </td>
                     <td style={{ fontSize: '13px', color: '#4a3f3a' }}>
@@ -150,7 +196,7 @@ export default function PromotionManagePage() {
                     </td>
                     <td>
                       <span className={`status-pill ${active ? 'active' : 'inactive'}`}>
-                        {active ? 'Active' : 'Inactive'}
+                        {active ? 'Đang áp dụng' : 'Ngừng áp dụng'}
                       </span>
                     </td>
                     <td>
@@ -159,7 +205,7 @@ export default function PromotionManagePage() {
                           className="btn-outline"
                           style={{ padding: '6px 10px' }}
                           onClick={() => navigate(`/admin/promotions/edit/${item.promotionId}`)}
-                          title="Edit"
+                          title="Chỉnh sửa"
                         >
                           <Pencil size={15} />
                         </button>
@@ -171,7 +217,7 @@ export default function PromotionManagePage() {
                             borderColor: active ? '#f5c6cb' : '#c3e6cb',
                           }}
                           onClick={() => handleToggleStatus(item)}
-                          title={active ? 'Deactivate' : 'Activate'}
+                          title={active ? 'Ngừng áp dụng' : 'Kích hoạt lại'}
                         >
                           {active ? <Ban size={15} /> : <CheckCircle size={15} />}
                         </button>

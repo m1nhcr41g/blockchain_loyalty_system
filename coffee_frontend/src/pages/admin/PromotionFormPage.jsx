@@ -103,29 +103,29 @@ export default function PromotionFormPage() {
     <div>
       <div className="page-top-bar">
         <div>
-          <h2 className="page-heading">{isEditMode ? 'Edit Promotion' : 'Add New Promotion'}</h2>
+          <h2 className="page-heading">{isEditMode ? 'Chỉnh sửa khuyến mãi' : 'Thêm khuyến mãi mới'}</h2>
           <p className="page-subtext">
             {isEditMode
-              ? 'Update bonus point promotion details.'
-              : 'Create a bonus point promotion for an active product.'}
+              ? 'Cập nhật thông tin chi tiết chương trình khuyến mãi cộng điểm.'
+              : 'Tạo chương trình khuyến mãi cộng điểm thưởng cho sản phẩm đang bán.'}
           </p>
         </div>
         <Link to="/admin/promotions" className="btn-outline">
-          <ArrowLeft size={16} /> Back to Promotions
+          <ArrowLeft size={16} /> Quay lại danh sách
         </Link>
       </div>
 
       <form onSubmit={handleSubmit} className="form-two-col">
         {/* Cột trái: Thông tin chương trình khuyến mãi */}
         <div className="white-card">
-          <h3 className="card-section-title">Promotion Details</h3>
+          <h3 className="card-section-title">Thông tin khuyến mãi</h3>
 
           <div className="form-field">
-            <label>Promotion Name *</label>
+            <label>Tên khuyến mãi *</label>
             <input
               type="text"
               className="form-control"
-              placeholder="e.g. Thưởng điểm Cà phê sữa đá cuối tuần"
+              placeholder="VD: Thưởng điểm Cà phê sữa đá cuối tuần"
               required
               value={formData.promotionName}
               onChange={(e) => setFormData({ ...formData, promotionName: e.target.value })}
@@ -133,7 +133,7 @@ export default function PromotionFormPage() {
           </div>
 
           <div className="form-field">
-            <label>Applied Product (Active Only) *</label>
+            <label>Sản phẩm áp dụng (Chỉ sản phẩm đang bán) *</label>
             <select
               className="form-control"
               required
@@ -141,7 +141,7 @@ export default function PromotionFormPage() {
               onChange={(e) => setFormData({ ...formData, productId: e.target.value })}
             >
               <option value="" disabled>
-                -- Select a product --
+                -- Chọn sản phẩm --
               </option>
               {products.map((p) => (
                 <option key={p.productId} value={p.productId}>
@@ -153,7 +153,7 @@ export default function PromotionFormPage() {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div className="form-field">
-              <label>Promotion Type *</label>
+              <label>Loại khuyến mãi *</label>
               <select
                 className="form-control"
                 value={formData.promotionType}
@@ -168,14 +168,14 @@ export default function PromotionFormPage() {
             </div>
 
             <div className="form-field">
-              <label>Bonus Points *</label>
+              <label>Điểm thưởng cộng thêm *</label>
               <input
                 type="number"
                 className="form-control"
                 min="1"
                 step="1"
                 required
-                placeholder="e.g. 15"
+                placeholder="VD: 15"
                 value={formData.bonusPoint}
                 onChange={(e) => setFormData({ ...formData, bonusPoint: e.target.value })}
               />
@@ -186,10 +186,10 @@ export default function PromotionFormPage() {
         {/* Cột phải: Thời gian áp dụng & Nút lưu */}
         <div className="right-col-stack">
           <div className="white-card">
-            <h3 className="card-section-title">Schedule</h3>
+            <h3 className="card-section-title">Thời gian áp dụng</h3>
 
             <div className="form-field">
-              <label>Start Date *</label>
+              <label>Ngày bắt đầu *</label>
               <input
                 type="date"
                 className="form-control"
@@ -200,7 +200,7 @@ export default function PromotionFormPage() {
             </div>
 
             <div className="form-field" style={{ marginBottom: 0 }}>
-              <label>End Date *</label>
+              <label>Ngày kết thúc *</label>
               <input
                 type="date"
                 className="form-control"
@@ -212,11 +212,11 @@ export default function PromotionFormPage() {
           </div>
 
           <button type="submit" className="btn-gold" style={{ width: '100%', padding: '12px' }} disabled={loading}>
-            {loading ? 'Saving...' : isEditMode ? 'Update Promotion' : 'Create Promotion'}
+            {loading ? 'Đang lưu...' : isEditMode ? 'Cập nhật khuyến mãi' : 'Tạo khuyến mãi'}
           </button>
 
           <Link to="/admin/promotions" className="btn-outline" style={{ width: '100%', padding: '11px' }}>
-            Cancel
+            Hủy
           </Link>
         </div>
       </form>

@@ -29,7 +29,7 @@ export default function LoginPage() {
       const role = (user?.role || user?.roleName || '').toUpperCase();
       if (role === 'ADMIN') navigate('/admin/products');
       else if (role === 'STAFF') navigate('/staff/customers');
-      else navigate('/menu');
+      else navigate('/customer/profile');
     } catch (err) {
       setError(err.response?.data?.message || 'Email hoặc mật khẩu không chính xác.');
     } finally {

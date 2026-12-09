@@ -1,0 +1,148 @@
+.cust-shell {
+  min-height: 100vh;
+  background-color: #faf7f2;
+  color: #2c1810;
+  display: flex;
+  flex-direction: column;
+}
+
+.cust-navbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #ede4d7;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.cust-navbar-inner {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cust-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #2c1810;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cust-brand-badge {
+  background-color: #fdf3dc;
+  color: #9a6b16;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cust-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.cust-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6e5d54;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.cust-nav-item svg {
+  flex-shrink: 0;
+}
+
+.cust-nav-item:hover {
+  background-color: #f6efe4;
+  color: #2c1810;
+}
+
+.cust-nav-item.active {
+  background-color: #2c1810;
+  color: #ffffff;
+}
+
+.cust-user-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cust-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #d4af6a;
+  color: #2c1810;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cust-user-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #2c1810;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cust-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #e6dccf;
+  background-color: #ffffff;
+  color: #6e5d54;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cust-logout-btn:hover {
+  background-color: #fdecea;
+  border-color: #f5c6cb;
+  color: #b71c1c;
+}
+
+.cust-main {
+  flex: 1;
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}

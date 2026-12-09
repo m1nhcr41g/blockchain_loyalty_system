@@ -4,7 +4,9 @@ import {
   Package,
   Percent,
   Coins,
+  Gift,
   Users,
+  UserCheck,
   LogOut,
   Coffee,
 } from 'lucide-react';
@@ -25,13 +27,21 @@ export default function AdminLayout() {
   // Tự động cập nhật tiêu đề & breadcrumb theo đường dẫn
   const getPageHeader = () => {
     const path = location.pathname;
-    if (path.includes('/products/add')) return { title: 'Add Product', crumb: 'Admin / Products / Add' };
-    if (path.includes('/products/edit')) return { title: 'Edit Product', crumb: 'Admin / Products / Edit' };
-    if (path.includes('/products')) return { title: 'Products', crumb: 'Admin / Products' };
-    if (path.includes('/promotions')) return { title: 'Promotions', crumb: 'Admin / Promotions' };
-    if (path.includes('/point-rules')) return { title: 'Point Rules', crumb: 'Admin / Point Rules' };
-    if (path.includes('/users')) return { title: 'Users Management', crumb: 'Admin / Users' };
-    return { title: 'Dashboard', crumb: 'Admin / Dashboard' };
+    if (path.includes('/products/add')) return { title: 'Thêm sản phẩm', crumb: 'Quản trị / Sản phẩm / Thêm mới' };
+    if (path.includes('/products/edit')) return { title: 'Chỉnh sửa sản phẩm', crumb: 'Quản trị / Sản phẩm / Chỉnh sửa' };
+    if (path.includes('/products')) return { title: 'Sản phẩm', crumb: 'Quản trị / Sản phẩm' };
+    if (path.includes('/promotions/add')) return { title: 'Thêm khuyến mãi', crumb: 'Quản trị / Khuyến mãi / Thêm mới' };
+    if (path.includes('/promotions/edit')) return { title: 'Chỉnh sửa khuyến mãi', crumb: 'Quản trị / Khuyến mãi / Chỉnh sửa' };
+    if (path.includes('/promotions')) return { title: 'Khuyến mãi', crumb: 'Quản trị / Khuyến mãi' };
+    if (path.includes('/point-rules')) return { title: 'Quy tắc tích điểm', crumb: 'Quản trị / Quy tắc tích điểm' };
+    if (path.includes('/rewards/add')) return { title: 'Thêm quà đổi thưởng', crumb: 'Quản trị / Quà đổi thưởng / Thêm mới' };
+    if (path.includes('/rewards/edit')) return { title: 'Chỉnh sửa quà đổi thưởng', crumb: 'Quản trị / Quà đổi thưởng / Chỉnh sửa' };
+    if (path.includes('/rewards')) return { title: 'Quà đổi thưởng', crumb: 'Quản trị / Quà đổi thưởng' };
+    if (path.includes('/customers')) return { title: 'Khách hàng', crumb: 'Quản trị / Khách hàng' };
+    if (path.includes('/staffs/add')) return { title: 'Thêm nhân viên', crumb: 'Quản trị / Nhân viên / Thêm mới' };
+    if (path.includes('/staffs/edit')) return { title: 'Chỉnh sửa nhân viên', crumb: 'Quản trị / Nhân viên / Chỉnh sửa' };
+    if (path.includes('/staffs')) return { title: 'Nhân viên', crumb: 'Quản trị / Nhân viên' };
+    return { title: 'Bảng điều khiển', crumb: 'Quản trị / Bảng điều khiển' };
   };
 
   const headerInfo = getPageHeader();
@@ -52,25 +62,31 @@ export default function AdminLayout() {
           </div>
 
           <nav className="sidebar-menu">
-            <div className="menu-group-label">MAIN</div>
+            <div className="menu-group-label">TỔNG QUAN CHÍNH</div>
             <NavLink to="/admin/dashboard" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
-              <LayoutDashboard size={18} /> Dashboard
+              <LayoutDashboard size={18} /> Thống kế
             </NavLink>
 
-            <div className="menu-group-label">STORE & LOYALTY</div>
+            <div className="menu-group-label">CỬA HÀNG VÀ TÍCH ĐIỂM</div>
             <NavLink to="/admin/products" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
-              <Package size={18} /> Products
+              <Package size={18} /> Sản phẩm
             </NavLink>
             <NavLink to="/admin/promotions" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
-              <Percent size={18} /> Promotions
+              <Percent size={18} /> Khuyến mãi
             </NavLink>
             <NavLink to="/admin/point-rules" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
-              <Coins size={18} /> Point Rules
+              <Coins size={18} /> Quy tắc tích điểm
+            </NavLink>
+            <NavLink to="/admin/rewards" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
+              <Gift size={18} /> Quà đổi điểm
             </NavLink>
 
-            <div className="menu-group-label">SYSTEM</div>
-            <NavLink to="/admin/users" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
-              <Users size={18} /> Users
+            <div className="menu-group-label">HỆ THỐNG</div>
+            <NavLink to="/admin/customers" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
+              <Users size={18} /> Khách hàng
+            </NavLink>
+            <NavLink to="/admin/staffs" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
+              <UserCheck size={18} /> Nhân viên
             </NavLink>
           </nav>
         </div>
