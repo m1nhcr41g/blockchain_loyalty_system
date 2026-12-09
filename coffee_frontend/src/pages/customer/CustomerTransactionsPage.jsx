@@ -9,7 +9,7 @@ import {
   Check,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { transactionApi } from '../../api/transaction.api';
+import { transactionApi } from '../../api/transactionApi';
 import axiosClient from '../../api/axiosClient';
 import { shortenHash, formatDateTime } from '../../utils/format';
 
