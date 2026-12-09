@@ -5,8 +5,7 @@ const redemptionApi = {
   createRedemption: (data) => axiosClient.post('/redemptions', data),
   getMyRedemptions: () => axiosClient.get('/redemptions'),
 
-  // Staff: quản lý danh sách, tra cứu theo mã & xác nhận giao quà
-  getAll: (params) => axiosClient.get('/redemptions', { params }),
+  // Staff: tra cứu theo mã & xác nhận giao quà
   getByCode: (redemptionCode) =>
     axiosClient.get(`/redemptions/code/${encodeURIComponent(redemptionCode)}`),
   confirmDelivery: (redemptionId, data = {}) =>

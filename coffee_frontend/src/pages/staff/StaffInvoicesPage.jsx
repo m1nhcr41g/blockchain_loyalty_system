@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
-import { Plus, Search, CheckCircle2, Eye, X, Ban, Gift } from 'lucide-react';
+import { Search, CheckCircle2, Eye, X, Ban } from 'lucide-react';
 import toast from 'react-hot-toast';
 import invoiceApi from '../../api/invoiceApi.js';
 import '../admin/ProductPages.css';
@@ -33,8 +32,10 @@ export default function StaffInvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [actionId, setActionId] = useState(null);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const itemsPerPage = 5;
 
   const fetchInvoices = async () => {
     setLoading(true);
@@ -58,7 +59,11 @@ export default function StaffInvoicesPage() {
     fetchInvoices();
   }, []);
 
-  const filteredInvoices = useMemo(() => {
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, statusFilter]);
+
+  const filtered = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return invoices.filter((inv) => {
       const status = inv.paymentStatus || inv.status || 'UNPAID';
@@ -72,6 +77,10 @@ export default function StaffInvoicesPage() {
       return idStr.includes(q) || nameStr.includes(q) || staffStr.includes(q);
     });
   }, [invoices, statusFilter, searchTerm]);
+
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedInvoices = filtered.slice(startIndex, startIndex + itemsPerPage);
 
   const handleViewDetail = async (inv) => {
     const id = inv.invoiceId ?? inv.id;
@@ -208,14 +217,14 @@ export default function StaffInvoicesPage() {
                   Đang tải danh sách hóa đơn...
                 </td>
               </tr>
-            ) : filteredInvoices.length === 0 ? (
+            ) : paginatedInvoices.length === 0 ? (
               <tr>
                 <td colSpan="7" style={{ textAlign: 'center', padding: '24px', color: '#8c7a6b' }}>
                   Không có hóa đơn phù hợp.
                 </td>
               </tr>
             ) : (
-              filteredInvoices.map((inv) => {
+              paginatedInvoices.map((inv) => {
                 const id = inv.invoiceId ?? inv.id;
                 const status = inv.paymentStatus || inv.status || 'UNPAID';
                 const isPaid = status === 'PAID';
@@ -285,6 +294,61 @@ export default function StaffInvoicesPage() {
             )}
           </tbody>
         </table>
+
+        {totalPages > 1 && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginTop: '20px',
+              paddingTop: '16px',
+              borderTop: '1px solid #f2ece3',
+              fontSize: '13px',
+              color: '#6e5d54',
+            }}
+          >
+            <div>
+              Hiển thị <strong>{startIndex + 1}</strong> -{' '}
+              <strong>{Math.min(startIndex + itemsPerPage, filtered.length)}</strong> trên tổng{' '}
+              <strong>{filtered.length}</strong> hóa đơn
+            </div>
+
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <button
+                type="button"
+                className="btn-outline"
+                style={{ padding: '6px 12px' }}
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((prev) => prev - 1)}
+              >
+                Trước
+              </button>
+
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  className={currentPage === page ? 'btn-gold' : 'btn-outline'}
+                  style={{ padding: '6px 12px' }}
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                className="btn-outline"
+                style={{ padding: '6px 12px' }}
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((prev) => prev + 1)}
+              >
+                Sau
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {selectedInvoice && (

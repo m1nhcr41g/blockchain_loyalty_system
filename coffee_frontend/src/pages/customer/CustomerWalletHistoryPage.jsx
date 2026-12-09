@@ -226,11 +226,17 @@ export default function CustomerWalletHistoryPage() {
                   </td>
                 </tr>
               ) : (
-                transactions.map((tx) => {
-                  const id = tx.transactionId || tx.id;
+                transactions.map((tx, idx) => {
+                  const id = tx.transactionId || tx.id || idx;
                   const type = (tx.type || tx.transactionType || '').toUpperCase();
-                  const isEarn = type === 'EARN' || type === 'ADD' || Number(tx.pointAmount || tx.points || 0) > 0 && type !== 'REDEEM';
-                  const pts = Math.abs(Number(tx.pointAmount ?? tx.points ?? tx.amount ?? 0));
+                  const rawPts = Number(
+                    tx.point ?? tx.pointAmount ?? tx.points ?? tx.amount ?? 0
+                  );
+                  const pts = Math.abs(Number.isFinite(rawPts) ? rawPts : 0);
+                  const isEarn =
+                    type === 'EARN' ||
+                    type === 'ADD' ||
+                    (rawPts > 0 && type !== 'REDEEM');
                   const txHash = tx.txHash || tx.transactionHash || tx.blockchainTxHash;
                   const status = (tx.status || 'SUCCESS').toUpperCase();
 

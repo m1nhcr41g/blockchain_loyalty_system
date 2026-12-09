@@ -74,6 +74,7 @@ export default function CustomerTransactionsPage() {
               <div className="flex items-center justify-between gap-2 bg-black/20 px-3 py-2 rounded-xl">
                 <span className="font-mono text-sm">{shortenHash(profile.walletAddress)}</span>
                 <button
+                  type="button"
                   onClick={handleCopyWallet}
                   className="text-amber-300 hover:text-white cursor-pointer"
                   title="Sao chép địa chỉ ví"
@@ -98,6 +99,7 @@ export default function CustomerTransactionsPage() {
             ].map((tab) => (
               <button
                 key={tab.value}
+                type="button"
                 onClick={() => setTypeFilter(tab.value)}
                 className={`px-4 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer ${
                   typeFilter === tab.value
@@ -118,63 +120,69 @@ export default function CustomerTransactionsPage() {
           ) : transactions.length === 0 ? (
             <div className="p-10 text-center text-sm text-[#8D6E63]">Bạn chưa có giao dịch điểm nào.</div>
           ) : (
-            transactions.map((tx) => (
-              <div
-                key={tx.id}
-                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FDF9F5] transition"
-              >
-                <div className="flex items-start gap-3.5">
-                  <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                      tx.type === 'EARN'
-                        ? 'bg-emerald-50 text-emerald-600'
-                        : 'bg-amber-50 text-amber-600'
-                    }`}
-                  >
-                    {tx.type === 'EARN' ? (
-                      <ArrowDownLeft className="w-5 h-5" />
-                    ) : (
-                      <ArrowUpRight className="w-5 h-5" />
-                    )}
-                  </div>
+            transactions.map((tx, idx) => {
+              const rawPoint = Number(tx?.point ?? tx?.points ?? 0);
+              const absPoint = Math.abs(Number.isFinite(rawPoint) ? rawPoint : 0);
+              const isEarn = String(tx?.type || '').toUpperCase() === 'EARN';
 
-                  <div>
-                    <p className="font-semibold text-[#3E2723]">
-                      {tx.type === 'EARN' ? 'Tích điểm từ đơn hàng' : 'Đổi điểm nhận quà tặng'}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#8D6E63] mt-1">
-                      <span>{formatDateTime(tx.createdAt)}</span>
-                      {tx.txHash && (
-                        <>
-                          <span>•</span>
-                          <span className="font-mono text-[#5D4037]">Mã biên lai: {shortenHash(tx.txHash)}</span>
-                        </>
+              return (
+                <div
+                  key={tx?.transactionId ?? tx?.id ?? idx}
+                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FDF9F5] transition"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                        isEarn
+                          ? 'bg-emerald-50 text-emerald-600'
+                          : 'bg-amber-50 text-amber-600'
+                      }`}
+                    >
+                      {isEarn ? (
+                        <ArrowDownLeft className="w-5 h-5" />
+                      ) : (
+                        <ArrowUpRight className="w-5 h-5" />
                       )}
                     </div>
+
+                    <div>
+                      <p className="font-semibold text-[#3E2723]">
+                        {isEarn ? 'Tích điểm từ đơn hàng' : 'Đổi điểm nhận quà tặng'}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#8D6E63] mt-1">
+                        <span>{formatDateTime(tx?.createdAt)}</span>
+                        {tx?.txHash && (
+                          <>
+                            <span>•</span>
+                            <span className="font-mono text-[#5D4037]">Mã biên lai: {shortenHash(tx.txHash)}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1.5">
+                    <span
+                      className={`text-base font-bold ${
+                        isEarn ? 'text-emerald-700' : 'text-amber-700'
+                      }`}
+                    >
+                      {isEarn ? `+${absPoint}` : `-${absPoint}`} PTS
+                    </span>
+
+                    {tx?.status === 'SUCCESS' ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Đã xác nhận
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600">
+                        <AlertCircle className="w-3.5 h-3.5" /> Đang chờ đồng bộ
+                      </span>
+                    )}
                   </div>
                 </div>
-
-                <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1.5">
-                  <span
-                    className={`text-base font-bold ${
-                      tx.type === 'EARN' ? 'text-emerald-700' : 'text-amber-700'
-                    }`}
-                  >
-                    {tx.type === 'EARN' ? `+${tx.points}` : `-${tx.points}`} PTS
-                  </span>
-
-                  {tx.status === 'SUCCESS' ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Đã xác nhận
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600">
-                      <AlertCircle className="w-3.5 h-3.5" /> Đang chờ đồng bộ
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

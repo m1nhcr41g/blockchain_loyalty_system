@@ -58,10 +58,15 @@ function normalizeCustomerLookup(rawRes) {
     '';
 
   const currentPoints = Number(
-    candidate.points ??
+    candidate.totalPoint ??
+      candidate.TotalPoint ??
+      candidate.pointBalance ??
+      candidate.PointBalance ??
+      candidate.points ??
       candidate.Points ??
       candidate.currentPoints ??
       candidate.loyaltyPoints ??
+      candidate.point ??
       0
   );
 
@@ -75,9 +80,48 @@ function normalizeCustomerLookup(rawRes) {
   };
 }
 
+function extractRuleList(raw) {
+  const payload = raw?.data?.data ?? raw?.data ?? raw;
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload;
+
+  const list =
+    payload.rules ||
+    payload.pointRules ||
+    payload.items ||
+    payload.rows ||
+    payload.data;
+
+  if (Array.isArray(list)) return list;
+  if (typeof payload === 'object' && payload.pointRate !== undefined) {
+    return [payload];
+  }
+  return [];
+}
+
+function pickActiveRule(list) {
+  if (!Array.isArray(list) || list.length === 0) return null;
+  const now = Date.now();
+
+  const validActive = list
+    .filter((r) => {
+      const isActive = String(r?.status || '').toUpperCase() === 'ACTIVE';
+      const startOk = !r?.startDate || new Date(r.startDate).getTime() <= now;
+      const endOk = !r?.endDate || new Date(r.endDate).getTime() >= now;
+      return isActive && startOk && endOk;
+    })
+    .sort((a, b) => new Date(b?.startDate || 0).getTime() - new Date(a?.startDate || 0).getTime());
+
+  if (validActive.length > 0) return validActive[0];
+
+  const anyActive = list.find((r) => String(r?.status || '').toUpperCase() === 'ACTIVE');
+  return anyActive || list[0] || null;
+}
+
 export default function StaffPosPage() {
   const [products, setProducts] = useState([]);
   const [activeRule, setActiveRule] = useState(null);
+  const [inferredRate, setInferredRate] = useState(0);
   const [loadingMenu, setLoadingMenu] = useState(true);
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -112,12 +156,12 @@ export default function StaffPosPage() {
       }
 
       if (ruleRes.status === 'fulfilled') {
-        const rawRule = ruleRes.value?.data?.data ?? ruleRes.value?.data;
-        const listRule = Array.isArray(rawRule)
-          ? rawRule
-          : rawRule?.rules || rawRule?.items || rawRule?.rows || [];
-        const foundActive = listRule.find((r) => r.status === 'ACTIVE') || listRule[0] || null;
-        setActiveRule(foundActive);
+        let listRule = extractRuleList(ruleRes.value);
+        if (listRule.length === 0 && typeof pointRuleApi.getAll === 'function') {
+          const fallbackRes = await pointRuleApi.getAll().catch(() => null);
+          if (fallbackRes) listRule = extractRuleList(fallbackRes);
+        }
+        setActiveRule(pickActiveRule(listRule));
       }
     } catch {
       toast.error('Không tải được dữ liệu quầy POS');
@@ -217,7 +261,7 @@ export default function StaffPosPage() {
           productId: product.productId,
           productName: product.productName,
           price: Number(product.price || 0),
-          bonusPoints: Number(product.bonusPoints || 0),
+          bonusPoints: Number(product.bonusPoints ?? product.bonusPoint ?? 0),
           quantity: 1,
         },
       ];
@@ -245,6 +289,17 @@ export default function StaffPosPage() {
     [cartItems]
   );
 
+  const pointRateDisplay = useMemo(() => {
+    const fromRule = Number(activeRule?.pointRate ?? 0);
+    if (Number.isFinite(fromRule) && fromRule > 0) return fromRule;
+    return Number.isFinite(inferredRate) && inferredRate > 0 ? inferredRate : 0;
+  }, [activeRule, inferredRate]);
+
+  const minAmountDisplay = useMemo(() => {
+    const minAmt = Number(activeRule?.minimumAmount ?? 0);
+    return Number.isFinite(minAmt) && minAmt > 0 ? minAmt : 0;
+  }, [activeRule]);
+
   const estimatedPoints = useMemo(() => {
     const hasCustomer = Boolean(matchedCustomer?.customerId || customerPhone.trim());
     if (!hasCustomer) {
@@ -256,17 +311,12 @@ export default function StaffPosPage() {
       0
     );
 
-    const rate = Number(
-      activeRule?.pointRate ?? activeRule?.pointsPerAmount ?? activeRule?.amountPerPoint ?? 0
-    );
-    const minAmt = Number(activeRule?.minimumAmount ?? activeRule?.minAmount ?? 0);
-
-    if (!activeRule || rate <= 0) {
+    if (pointRateDisplay <= 0) {
       return { basePoints: 0, bonusPoints, totalPoints: bonusPoints, eligible: true };
     }
 
-    const eligible = totalAmount >= minAmt && totalAmount > 0;
-    const basePoints = eligible ? Math.floor(totalAmount / rate) : 0;
+    const eligible = totalAmount >= minAmountDisplay && totalAmount > 0;
+    const basePoints = eligible ? Math.floor(totalAmount / pointRateDisplay) : 0;
 
     return {
       basePoints,
@@ -274,7 +324,22 @@ export default function StaffPosPage() {
       totalPoints: basePoints + bonusPoints,
       eligible,
     };
-  }, [matchedCustomer, customerPhone, cartItems, activeRule, totalAmount]);
+  }, [matchedCustomer, customerPhone, cartItems, totalAmount, pointRateDisplay, minAmountDisplay]);
+
+  const applyPaidResult = (created, paidData) => {
+    const paidAmount = Number(paidData?.totalAmount ?? created?.totalAmount ?? totalAmount);
+    const earnedPts = Number(paidData?.totalPoint ?? paidData?.blockchainTransaction?.point ?? 0);
+
+    if (paidAmount > 0 && earnedPts > 0) {
+      setInferredRate(Math.round(paidAmount / earnedPts));
+    }
+
+    if (matchedCustomer && earnedPts > 0) {
+      setMatchedCustomer((prev) =>
+        prev ? { ...prev, currentPoints: Number(prev.currentPoints || 0) + earnedPts } : prev
+      );
+    }
+  };
 
   const resetOrder = () => {
     setCartItems([]);
@@ -326,6 +391,7 @@ export default function StaffPosPage() {
         if (paidData?.invoice) paidData = paidData.invoice;
 
         setCurrentInvoice({ ...created, ...paidData, status: 'PAID' });
+        applyPaidResult(created, paidData);
         toast.success(
           matchedCustomer?.customerId
             ? `Đã tạo & thanh toán hóa đơn! Tích điểm cho ${matchedCustomer.fullName}.`
@@ -353,6 +419,7 @@ export default function StaffPosPage() {
       if (paidData?.invoice) paidData = paidData.invoice;
 
       setCurrentInvoice({ ...currentInvoice, ...paidData, status: 'PAID' });
+      applyPaidResult(currentInvoice, paidData);
       toast.success('Đã xác nhận thanh toán hóa đơn (PAID)!');
     } catch (err) {
       toast.error(err.response?.data?.message || err.message || 'Xác nhận thanh toán thất bại');
@@ -360,11 +427,6 @@ export default function StaffPosPage() {
       setSubmitting(false);
     }
   };
-
-  const pointRateDisplay = Number(
-    activeRule?.pointRate ?? activeRule?.pointsPerAmount ?? activeRule?.amountPerPoint ?? 0
-  );
-  const minAmountDisplay = Number(activeRule?.minimumAmount ?? activeRule?.minAmount ?? 0);
 
   return (
     <div
@@ -782,7 +844,6 @@ export default function StaffPosPage() {
             </div>
 
             {(matchedCustomer || customerPhone.trim()) &&
-              activeRule &&
               pointRateDisplay > 0 &&
               !estimatedPoints.eligible && (
                 <div style={{ fontSize: '11px', color: '#b71c1c', marginTop: '4px' }}>
@@ -790,7 +851,7 @@ export default function StaffPosPage() {
                 </div>
               )}
 
-            {(matchedCustomer || customerPhone.trim()) && activeRule && pointRateDisplay > 0 && (
+            {(matchedCustomer || customerPhone.trim()) && pointRateDisplay > 0 && (
               <div style={{ fontSize: '11px', color: '#8c7a6b', marginTop: '4px' }}>
                 Quy tắc đang áp dụng: {formatVND(pointRateDisplay)} = 1 điểm.
               </div>

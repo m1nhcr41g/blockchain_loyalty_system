@@ -102,6 +102,23 @@ async function createRedemption(data) {
             );
         }
 
+        // Trừ số lượng quà trong kho
+        const updateRewardResult = await new sql.Request(transaction)
+            .input("rewardId", sql.VarChar(36), data.rewardId)
+            .query(`
+                UPDATE Rewards
+                SET quantity = quantity - 1
+                WHERE rewardId = @rewardId
+                  AND quantity > 0
+            `);
+
+        if (updateRewardResult.rowsAffected[0] === 0) {
+            throw createError(
+                "Phần quà đã hết hàng",
+                "REWARD_OUT_OF_STOCK"
+            );
+        }
+
         const redemptionId = crypto.randomUUID();
         const transactionId = crypto.randomUUID();
 
@@ -250,6 +267,7 @@ async function findRedemptionByCode(redemptionCode) {
                 customer.fullName AS customerName,
                 rr.rewardId,
                 r.rewardName,
+                r.imageUrl,
                 rr.redeemDate,
                 rr.pointUsed,
                 rr.redemptionCode,
