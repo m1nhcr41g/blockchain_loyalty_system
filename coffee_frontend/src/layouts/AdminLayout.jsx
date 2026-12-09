@@ -5,6 +5,7 @@ import {
   Percent,
   Coins,
   Users,
+  ArrowLeftRight,
   LogOut,
   Coffee,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ export default function AdminLayout() {
     if (path.includes('/products')) return { title: 'Products', crumb: 'Admin / Products' };
     if (path.includes('/promotions')) return { title: 'Promotions', crumb: 'Admin / Promotions' };
     if (path.includes('/point-rules')) return { title: 'Point Rules', crumb: 'Admin / Point Rules' };
+    if (path.includes('/transactions')) return { title: 'Point Transactions', crumb: 'Admin / Transactions' };
     if (path.includes('/users')) return { title: 'Users Management', crumb: 'Admin / Users' };
     return { title: 'Dashboard', crumb: 'Admin / Dashboard' };
   };
@@ -67,7 +69,9 @@ export default function AdminLayout() {
             <NavLink to="/admin/point-rules" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
               <Coins size={18} /> Point Rules
             </NavLink>
-
+            <NavLink to="/admin/transactions" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
+              <ArrowLeftRight size={18} /> Transactions
+            </NavLink>
             <div className="menu-group-label">SYSTEM</div>
             <NavLink to="/admin/users" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
               <Users size={18} /> Users
