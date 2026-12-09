@@ -7,7 +7,7 @@ function createError(message, code) {
     return error;
 }
 
-// Tìm khách hàng theo số điện thoại
+// Tìm khách hàng theo số điện thoại (kèm số dư điểm hiện có)
 async function findCustomerByPhone(phone) {
     const pool = await poolPromise;
     const result = await pool.request()
@@ -19,7 +19,9 @@ async function findCustomerByPhone(phone) {
                 u.fullName,
                 u.phone,
                 u.email,
-                u.status
+                u.status,
+                COALESCE(c.totalPoint, 0) AS totalPoint,
+                COALESCE(c.totalPoint, 0) AS currentPoints
             FROM Users u
             INNER JOIN Customers c ON c.userId = u.userId
             WHERE u.phone = @phone
