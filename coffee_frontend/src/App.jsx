@@ -13,6 +13,7 @@ import RewardFormPage from './pages/admin/RewardFormPage';
 import CustomerManagePage from './pages/admin/CustomerManagePage';
 import StaffManagePage from './pages/admin/StaffManagePage';
 import StaffFormPage from './pages/admin/StaffFormPage';
+import AdminTransactionsPage from './pages/admin/AdminTransactionsPage';
 
 import StaffLayout from './layouts/StaffLayout';
 import StaffPosLayout from './layouts/StaffPosLayout';
@@ -25,6 +26,7 @@ import CustomerProfilePage from './pages/customer/CustomerProfilePage';
 import CustomerRewardsPage from './pages/customer/CustomerRewardsPage';
 import CustomerWalletHistoryPage from './pages/customer/CustomerWalletHistoryPage';
 import CustomerPromotionsPage from './pages/customer/CustomerPromotionsPage';
+import CustomerTransactionsPage from './pages/customer/CustomerTransactionsPage';
 
 function getCurrentUserRole() {
   try {
@@ -90,6 +92,7 @@ function App() {
             <Route path="staffs" element={<StaffManagePage />} />
             <Route path="staffs/add" element={<StaffFormPage />} />
             <Route path="staffs/edit/:id" element={<StaffFormPage />} />
+            <Route path="transactions" element={<AdminTransactionsPage />} />
           </Route>
 
           {/* Khu vực Staff POS - Ẩn sidebar */}
@@ -132,6 +135,7 @@ function App() {
             <Route path="rewards" element={<CustomerRewardsPage />} />
             <Route path="history" element={<CustomerWalletHistoryPage />} />
             <Route path="promotions" element={<CustomerPromotionsPage />} />
+            <Route path="transactions" element={<CustomerTransactionsPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/login" replace />} />

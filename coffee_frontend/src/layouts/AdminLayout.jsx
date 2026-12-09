@@ -7,6 +7,7 @@ import {
   Gift,
   Users,
   UserCheck,
+  ArrowLeftRight,
   LogOut,
   Coffee,
 } from 'lucide-react';
@@ -37,6 +38,7 @@ export default function AdminLayout() {
     if (path.includes('/rewards/add')) return { title: 'Thêm quà đổi thưởng', crumb: 'Quản trị / Quà đổi thưởng / Thêm mới' };
     if (path.includes('/rewards/edit')) return { title: 'Chỉnh sửa quà đổi thưởng', crumb: 'Quản trị / Quà đổi thưởng / Chỉnh sửa' };
     if (path.includes('/rewards')) return { title: 'Quà đổi thưởng', crumb: 'Quản trị / Quà đổi thưởng' };
+    if (path.includes('/transactions')) return { title: 'Giao dịch điểm', crumb: 'Quản trị / Giao dịch' };
     if (path.includes('/customers')) return { title: 'Khách hàng', crumb: 'Quản trị / Khách hàng' };
     if (path.includes('/staffs/add')) return { title: 'Thêm nhân viên', crumb: 'Quản trị / Nhân viên / Thêm mới' };
     if (path.includes('/staffs/edit')) return { title: 'Chỉnh sửa nhân viên', crumb: 'Quản trị / Nhân viên / Chỉnh sửa' };
@@ -80,6 +82,9 @@ export default function AdminLayout() {
             <NavLink to="/admin/rewards" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
               <Gift size={18} /> Quà đổi điểm
             </NavLink>
+            <NavLink to="/admin/transactions" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
+              <ArrowLeftRight size={18} /> Giao dịch
+            </NavLink>
 
             <div className="menu-group-label">HỆ THỐNG</div>
             <NavLink to="/admin/customers" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
@@ -101,7 +106,7 @@ export default function AdminLayout() {
               <div className="admin-info-role">{user.role || 'Admin'}</div>
             </div>
           </div>
-          <button className="logout-icon-btn" onClick={handleLogout} title="Đăng xuất">
+          <button type="button" className="logout-icon-btn" onClick={handleLogout} title="Đăng xuất">
             <LogOut size={18} />
           </button>
         </div>
