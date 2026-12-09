@@ -88,27 +88,29 @@ export default function ProductFormPage() {
     <div>
       <div className="page-top-bar">
         <div>
-          <h2 className="page-heading">{isEditMode ? 'Edit Product' : 'Add New Product'}</h2>
+          <h2 className="page-heading">{isEditMode ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm mới'}</h2>
           <p className="page-subtext">
-            {isEditMode ? 'Update product details and image.' : 'Fill in the details to add a new product to your menu.'}
+            {isEditMode
+              ? 'Cập nhật thông tin chi tiết, giá bán hoặc hình ảnh sản phẩm.'
+              : 'Điền thông tin chi tiết để thêm sản phẩm mới vào thực đơn.'}
           </p>
         </div>
         <Link to="/admin/products" className="btn-outline">
-          <ArrowLeft size={16} /> Back to Products
+          <ArrowLeft size={16} /> Quay lại danh sách
         </Link>
       </div>
 
       <form onSubmit={handleSubmit} className="form-two-col">
-        {/* Khối bên trái: Chỉ giữ đúng 3 trường theo bảng dbo.Products */}
+        {/* Khối bên trái: Thông tin sản phẩm */}
         <div className="white-card">
-          <h3 className="card-section-title">Product Information</h3>
+          <h3 className="card-section-title">Thông tin sản phẩm</h3>
 
           <div className="form-field">
-            <label>Product Name *</label>
+            <label>Tên sản phẩm *</label>
             <input
               type="text"
               className="form-control"
-              placeholder="e.g. Cà Phê Sữa Đá, Trà sen vàng"
+              placeholder="Ví dụ: Cà Phê Sữa Đá, Trà sen vàng"
               required
               value={formData.productName}
               onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
@@ -117,7 +119,7 @@ export default function ProductFormPage() {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div className="form-field">
-              <label>Category *</label>
+              <label>Danh mục *</label>
               <select
                 className="form-control"
                 value={formData.category}
@@ -133,7 +135,7 @@ export default function ProductFormPage() {
             </div>
 
             <div className="form-field">
-              <label>Price (VNĐ) *</label>
+              <label>Giá bán (VNĐ) *</label>
               <input
                 type="number"
                 className="form-control"
@@ -148,10 +150,10 @@ export default function ProductFormPage() {
           </div>
         </div>
 
-        {/* Khối bên phải: Main Image + Status + Nút hành động */}
+        {/* Khối bên phải: Hình ảnh + Trạng thái + Nút hành động */}
         <div className="right-col-stack">
           <div className="white-card">
-            <h3 className="card-section-title">Main Image</h3>
+            <h3 className="card-section-title">Hình ảnh chính</h3>
             <input
               ref={fileInputRef}
               type="file"
@@ -165,31 +167,44 @@ export default function ProductFormPage() {
               ) : (
                 <>
                   <Plus size={26} color="#8c7a6b" style={{ marginBottom: '8px' }} />
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#261710' }}>Click to upload image</div>
-                  <div style={{ fontSize: '12px', color: '#8c7a6b', marginTop: '4px' }}>PNG, JPG up to 5MB</div>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#261710' }}>
+                    Nhấn để tải ảnh lên
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#8c7a6b', marginTop: '4px' }}>
+                    Hỗ trợ PNG, JPG tối đa 5MB
+                  </div>
                 </>
               )}
             </div>
           </div>
 
           <div className="white-card">
-            <h3 className="card-section-title">Status</h3>
+            <h3 className="card-section-title">Trạng thái</h3>
             <select
               className="form-control"
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value })}
             >
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
+              <option value="ACTIVE">Đang bán</option>
+              <option value="INACTIVE">Ngừng bán</option>
             </select>
           </div>
 
-          <button type="submit" className="btn-gold" style={{ width: '100%', padding: '12px' }} disabled={loading}>
-            {loading ? 'Saving...' : isEditMode ? 'Update Product' : 'Add Product'}
+          <button
+            type="submit"
+            className="btn-gold"
+            style={{ width: '100%', padding: '12px' }}
+            disabled={loading}
+          >
+            {loading ? 'Đang lưu...' : isEditMode ? 'Cập nhật sản phẩm' : 'Thêm sản phẩm'}
           </button>
 
-          <Link to="/admin/products" className="btn-outline" style={{ width: '100%', padding: '11px' }}>
-            Cancel
+          <Link
+            to="/admin/products"
+            className="btn-outline"
+            style={{ width: '100%', padding: '11px' }}
+          >
+            Hủy
           </Link>
         </div>
       </form>

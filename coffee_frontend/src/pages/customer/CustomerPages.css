@@ -1,0 +1,444 @@
+/* Thẻ điểm thưởng ở góc phải header */
+.cust-points-card {
+  background-color: #2c1810;
+  color: #ffffff;
+  padding: 14px 22px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 4px 12px rgba(44, 24, 16, 0.14);
+}
+
+.cust-points-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: rgba(212, 175, 106, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #d4af6a;
+}
+
+.cust-points-label {
+  font-size: 12px;
+  color: #d8c8b8;
+}
+
+.cust-points-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: #f3d08a;
+}
+
+/* Tiêu đề từng card */
+.cust-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cust-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cust-card-title {
+  margin: 0;
+  font-size: 17px;
+}
+
+.cust-card-desc {
+  font-size: 13.5px;
+  color: #6e5d54;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+/* Huy hiệu trạng thái liên kết ví */
+.cust-badge-linked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #e8f5e9;
+  color: #1b5e20;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.cust-badge-unlinked {
+  background-color: #fff8e1;
+  color: #9a6b16;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+/* Khung địa chỉ ví đang liên kết */
+.cust-wallet-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background-color: #faf7f2;
+  border: 1px solid #eadfce;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.cust-wallet-caption {
+  font-size: 11.5px;
+  color: #8c7a6b;
+  margin-bottom: 2px;
+}
+
+.cust-wallet-addr {
+  font-family: monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+/* Form & Alert */
+.cust-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+}
+
+.cust-alert.error {
+  background-color: #fdecea;
+  color: #b71c1c;
+}
+
+.cust-alert.success {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+}
+
+.cust-form-group {
+  margin-bottom: 14px;
+}
+
+.cust-form-group-lg {
+  margin-bottom: 20px;
+}
+
+.cust-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.cust-required {
+  color: #b71c1c;
+}
+
+.cust-input-disabled {
+  background-color: #f5f2ed;
+  cursor: not-allowed;
+}
+
+.cust-btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cust-two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 22px;
+}
+
+
+
+/* Lưới danh sách quà đổi thưởng */
+.cust-rewards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.cust-reward-card {
+  background-color: #ffffff;
+  border: 1px solid #ede4d7;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cust-reward-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(44, 24, 16, 0.08);
+}
+
+.cust-reward-img-wrap {
+  position: relative;
+  height: 230px;
+  background-color: #faf7f2;
+  border-bottom: 1px solid #f2ece3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow: hidden;
+}
+
+.cust-reward-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.cust-reward-stock-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: rgba(44, 24, 16, 0.85);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.cust-reward-stock-badge.out {
+  background-color: #b71c1c;
+}
+
+.cust-reward-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.cust-reward-name {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #2c1810;
+}
+
+.cust-reward-desc {
+  font-size: 13px;
+  color: #6e5d54;
+  margin: 0 0 14px;
+  line-height: 1.45;
+  flex: 1;
+}
+
+.cust-reward-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #f2ece3;
+}
+
+.cust-reward-pts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  font-size: 15px;
+  color: #9a6b16;
+}
+
+/* Modal xác nhận đổi quà */
+.cust-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.cust-modal-box {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.cust-summary-box {
+  background-color: #faf7f2;
+  border: 1px solid #eadfce;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 14px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.cust-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+
+/* Tabs chuyển đổi Quà của tôi / Lịch sử điểm */
+.cust-tabs {
+  display: inline-flex;
+  background-color: #f2ece3;
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.cust-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #6e5d54;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.cust-tab-btn.active {
+  background-color: #ffffff;
+  color: #2c1810;
+  box-shadow: 0 2px 6px rgba(44, 24, 16, 0.08);
+}
+
+/* Thẻ phiếu đổi quà */
+.cust-voucher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.cust-voucher-card {
+  background-color: #ffffff;
+  border: 1px solid #ede4d7;
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cust-voucher-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cust-voucher-code {
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 700;
+  background-color: #faf7f2;
+  border: 1px dashed #d4af6a;
+  color: #2c1810;
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: inline-block;
+}
+
+.cust-qr-box {
+  background-color: #faf7f2;
+  border: 1px solid #eadfce;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.cust-tx-hash {
+  font-family: monospace;
+  font-size: 12px;
+  background-color: #f6efe4;
+  color: #5c493e;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+
+/* Thẻ chương trình khuyến mãi tại quầy */
+.cust-promo-card {
+  background-color: #ffffff;
+  border: 1px solid #ede4d7;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cust-promo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(44, 24, 16, 0.08);
+}
+
+.cust-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #fdf3dc;
+  color: #9a6b16;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 8px;
+}
+
+.cust-promo-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background-color: #faf7f2;
+  border: 1px solid #eadfce;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: #5c493e;
+}
+
+.cust-promo-note {
+  font-size: 12.5px;
+  color: #8c7a6b;
+  font-style: italic;
+  padding-top: 10px;
+  border-top: 1px solid #f2ece3;
+}

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
-import { transactionApi } from '../../api/transaction.api';
+import { transactionApi } from '../../api/transactionApi';
 import { shortenHash, formatDateTime } from '../../utils/format';
 
 export default function AdminTransactionsPage() {

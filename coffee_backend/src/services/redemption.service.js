@@ -23,10 +23,7 @@ async function createRedemption(data) {
 
 async function getMyRedemptions(customerId) {
     if (!customerId) {
-        throw createError(
-            "customerId là bắt buộc",
-            "CUSTOMER_ID_REQUIRED"
-        );
+        throw createError("customerId là bắt buộc", "CUSTOMER_ID_REQUIRED");
     }
     return await redemptionRepository.findRedemptionsByCustomer(customerId);
 }
@@ -34,10 +31,7 @@ async function getMyRedemptions(customerId) {
 // Nhân viên tra cứu bằng mã đổi quà
 async function getRedemptionByCode(redemptionCode) {
     if (!redemptionCode) {
-        throw createError(
-            "redemptionCode là bắt buộc",
-            "REDEMPTION_CODE_REQUIRED"
-        );
+        throw createError("redemptionCode là bắt buộc", "REDEMPTION_CODE_REQUIRED");
     }
     const redemption =
         await redemptionRepository.findRedemptionByCode(redemptionCode);

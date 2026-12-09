@@ -7,6 +7,8 @@ const {verifyToken,authorizeRoles} = require("../middlewares/auth.middleware");
 router.use(verifyToken, authorizeRoles("STAFF"));
 // Tạo hóa đơn
 router.post("/", invoiceController.createInvoice);
+// Tra cứu khách hàng theo số điện thoại cho POS
+router.get("/customer-lookup", invoiceController.lookupCustomerByPhone);
 // Xác nhận thanh toán tiền mặt
 router.post("/:id/pay", invoiceController.payInvoice);
 // Hủy hóa đơn

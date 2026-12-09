@@ -182,3 +182,8 @@ CREATE UNIQUE INDEX UX_PointTransactions_RedemptionId
 ON PointTransactions(redemptionId) 
 WHERE redemptionId IS NOT NULL AND status IN ('PENDING', 'SUCCESS');
 GO
+
+-- Hóa đơn không bắt buộc có tài khoản (dành cho khách không tích điểm)
+ALTER TABLE dbo.Invoices
+ALTER COLUMN customerId VARCHAR(36) NULL;
+GO

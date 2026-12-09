@@ -7,6 +7,27 @@ function createError(message, code) {
     return error;
 }
 
+// Tìm khách hàng theo số điện thoại
+async function findCustomerByPhone(phone) {
+    const pool = await poolPromise;
+    const result = await pool.request()
+        .input("phone", sql.VarChar(20), phone)
+        .query(`
+            SELECT TOP 1
+                u.userId,
+                u.userId AS customerId,
+                u.fullName,
+                u.phone,
+                u.email,
+                u.status
+            FROM Users u
+            INNER JOIN Customers c ON c.userId = u.userId
+            WHERE u.phone = @phone
+        `);
+
+    return result.recordset[0] || null;
+}
+
 // Lấy chi tiết hóa đơn
 async function findInvoiceById(invoiceId) {
     const pool = await poolPromise;
@@ -17,7 +38,7 @@ async function findInvoiceById(invoiceId) {
             SELECT
                 i.invoiceId,
                 i.customerId,
-                customer.fullName AS customerName,
+                COALESCE(customer.fullName, N'Khách lẻ') AS customerName,
                 i.staffId,
                 staff.fullName AS staffName,
                 i.ruleId,
@@ -26,7 +47,7 @@ async function findInvoiceById(invoiceId) {
                 i.totalPoint,
                 i.paymentStatus
             FROM Invoices i
-            INNER JOIN Users customer ON customer.userId = i.customerId
+            LEFT JOIN Users customer ON customer.userId = i.customerId
             INNER JOIN Users staff ON staff.userId = i.staffId
             WHERE i.invoiceId = @invoiceId
         `);
@@ -57,7 +78,7 @@ async function findInvoiceById(invoiceId) {
     };
 }
 
-// Tạo hóa đơn mới
+// Tạo hóa đơn mới (hỗ trợ cả khách có tích điểm và khách lẻ không có customerId)
 async function createInvoice(data) {
     const pool = await poolPromise;
     const transaction = new sql.Transaction(pool);
@@ -65,16 +86,20 @@ async function createInvoice(data) {
     await transaction.begin(sql.ISOLATION_LEVEL.SERIALIZABLE);
 
     try {
-        const customerResult = await new sql.Request(transaction)
-            .input("customerId", sql.VarChar(36), data.customerId)
-            .query(`
-                SELECT userId
-                FROM Customers WITH (UPDLOCK, HOLDLOCK)
-                WHERE userId = @customerId
-            `);
+        const customerId = data.customerId || null;
 
-        if (customerResult.recordset.length === 0) {
-            throw createError("Khách hàng không tồn tại", "CUSTOMER_NOT_FOUND");
+        if (customerId) {
+            const customerResult = await new sql.Request(transaction)
+                .input("customerId", sql.VarChar(36), customerId)
+                .query(`
+                    SELECT userId
+                    FROM Customers WITH (UPDLOCK, HOLDLOCK)
+                    WHERE userId = @customerId
+                `);
+
+            if (customerResult.recordset.length === 0) {
+                throw createError("Khách hàng không tồn tại", "CUSTOMER_NOT_FOUND");
+            }
         }
 
         const staffResult = await new sql.Request(transaction)
@@ -100,7 +125,7 @@ async function createInvoice(data) {
         `);
 
         if (ruleResult.recordset.length === 0) {
-            throw createError("Hiện không có quy tắc tích điểm đang áp dụng","POINT_RULE_NOT_FOUND");
+            throw createError("Hiện không có quy tắc tích điểm đang áp dụng", "POINT_RULE_NOT_FOUND");
         }
 
         const ruleId = ruleResult.recordset[0].ruleId;
@@ -118,14 +143,13 @@ async function createInvoice(data) {
                       AND status = 'ACTIVE'
                 `);
             if (productResult.recordset.length === 0) {
-                throw createError(`Sản phẩm ${item.productId} không tồn tại hoặc không hoạt động`,"PRODUCT_NOT_AVAILABLE");
+                throw createError(`Sản phẩm ${item.productId} không tồn tại hoặc không hoạt động`, "PRODUCT_NOT_AVAILABLE");
             }
 
             const product = productResult.recordset[0];
             const unitPrice = Number(product.price);
             const quantity = item.quantity;
 
-            // Quy đổi sang số nguyên cent để hạn chế sai số số thực
             const unitPriceCents = Math.round(unitPrice * 100);
             const lineTotalCents = unitPriceCents * quantity;
             totalAmountCents += lineTotalCents;
@@ -139,9 +163,10 @@ async function createInvoice(data) {
             });
         }
         const totalAmount = totalAmountCents / 100;
+
         await new sql.Request(transaction)
             .input("invoiceId", sql.VarChar(36), invoiceId)
-            .input("customerId", sql.VarChar(36), data.customerId)
+            .input("customerId", sql.VarChar(36), customerId)
             .input("staffId", sql.VarChar(36), data.staffId)
             .input("ruleId", sql.VarChar(36), ruleId)
             .input("totalAmount", sql.Decimal(18, 2), totalAmount)
@@ -201,7 +226,7 @@ async function createInvoice(data) {
     }
 }
 
-// Xác nhận thanh toán hóa đơn và tạo giao dịch tích điểm
+// Xác nhận thanh toán hóa đơn và tạo giao dịch tích điểm (nếu có customerId)
 async function payInvoice(invoiceId) {
     const pool = await poolPromise;
     const transaction = new sql.Transaction(pool);
@@ -236,29 +261,33 @@ async function payInvoice(invoiceId) {
         const pointRate = Number(invoice.pointRate);
         const minimumAmount = Number(invoice.minimumAmount);
 
-        let basePoint = 0;
-        if (totalAmount >= minimumAmount) {
-            basePoint = Math.floor(totalAmount / pointRate);
+        let totalPoint = 0;
+        if (invoice.customerId) {
+            let basePoint = 0;
+            if (pointRate > 0 && totalAmount >= minimumAmount) {
+                basePoint = Math.floor(totalAmount / pointRate);
+            }
+
+            const promotionResult = await new sql.Request(transaction)
+                .input("invoiceId", sql.VarChar(36), invoiceId)
+                .query(`
+                    SELECT
+                        COALESCE(SUM(p.bonusPoint * d.quantity), 0) AS bonusPoint
+                    FROM InvoiceDetails d
+                    INNER JOIN Promotions p ON p.productId = d.productId
+                    WHERE d.invoiceId = @invoiceId
+                      AND p.status = 'ACTIVE'
+                      AND LOWER(p.promotionType) = 'bonus_point'
+                      AND p.startDate <= GETDATE()
+                      AND p.endDate >= GETDATE()
+                `);
+            const bonusPoint = Number(
+                promotionResult.recordset[0].bonusPoint
+            );
+
+            totalPoint = basePoint + bonusPoint;
         }
 
-        const promotionResult = await new sql.Request(transaction)
-            .input("invoiceId", sql.VarChar(36), invoiceId)
-            .query(`
-                SELECT
-                    COALESCE(SUM(p.bonusPoint * d.quantity), 0) AS bonusPoint
-                FROM InvoiceDetails d
-                INNER JOIN Promotions p ON p.productId = d.productId
-                WHERE d.invoiceId = @invoiceId
-                  AND p.status = 'ACTIVE'
-                  AND LOWER(p.promotionType) = 'bonus_point'
-                  AND p.startDate <= GETDATE()
-                  AND p.endDate >= GETDATE()
-            `);
-        const bonusPoint = Number(
-            promotionResult.recordset[0].bonusPoint
-        );
-
-        const totalPoint = basePoint + bonusPoint;
         await new sql.Request(transaction)
             .input("invoiceId", sql.VarChar(36), invoiceId)
             .input("totalPoint", sql.Int, totalPoint)
@@ -271,7 +300,7 @@ async function payInvoice(invoiceId) {
             `);
 
         let pendingTransactionId = null;
-        if (totalPoint > 0) {
+        if (invoice.customerId && totalPoint > 0) {
             pendingTransactionId = crypto.randomUUID();
             await new sql.Request(transaction)
                 .input("transactionId", sql.VarChar(36), pendingTransactionId)
@@ -342,7 +371,7 @@ async function cancelInvoice(invoiceId) {
             if (exists.recordset.length === 0) {
                 throw createError("Không tìm thấy hóa đơn", "INVOICE_NOT_FOUND");
             }
-            throw createError("Chỉ có thể hủy hóa đơn chưa thanh toán","INVOICE_CANNOT_BE_CANCELLED");
+            throw createError("Chỉ có thể hủy hóa đơn chưa thanh toán", "INVOICE_CANNOT_BE_CANCELLED");
         }
         await transaction.commit();
         return await findInvoiceById(invoiceId);
@@ -361,7 +390,7 @@ async function findAllInvoices(filters = {}) {
         SELECT
             i.invoiceId,
             i.customerId,
-            customer.fullName AS customerName,
+            COALESCE(customer.fullName, N'Khách lẻ') AS customerName,
             i.staffId,
             staff.fullName AS staffName,
             i.ruleId,
@@ -370,7 +399,7 @@ async function findAllInvoices(filters = {}) {
             i.totalPoint,
             i.paymentStatus
         FROM Invoices i
-        INNER JOIN Users customer ON customer.userId = i.customerId
+        LEFT JOIN Users customer ON customer.userId = i.customerId
         INNER JOIN Users staff ON staff.userId = i.staffId
         WHERE 1 = 1
     `;
@@ -397,6 +426,7 @@ async function findAllInvoices(filters = {}) {
 }
 
 module.exports = {
+    findCustomerByPhone,
     findInvoiceById,
     createInvoice,
     payInvoice,

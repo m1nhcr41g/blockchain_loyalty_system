@@ -52,6 +52,21 @@ async function createInvoice(req, res) {
     }
 }
 
+// GET /invoices/customer-lookup?phone=...
+async function lookupCustomerByPhone(req, res) {
+    try {
+        const customer = await invoiceService.lookupCustomerByPhone(req.query.phone);
+        return res.status(200).json({
+            success: true,
+            message: "Tìm thấy khách hàng",
+            data: customer,
+            error: null
+        });
+    } catch (error) {
+        return handleError(res, error);
+    }
+}
+
 // POST /invoices/:id/pay
 async function payInvoice(req, res) {
     try {
@@ -118,6 +133,7 @@ async function getAllInvoices(req, res) {
 
 module.exports = {
     createInvoice,
+    lookupCustomerByPhone,
     payInvoice,
     cancelInvoice,
     getInvoiceById,
