@@ -1,0 +1,211 @@
+.login-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Cột bên trái: Nền nâu đậm */
+.login-left {
+  flex: 1;
+  background-color: #f5efe6;
+  color: #261710;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 48px 32px;
+  text-align: center;
+  border-right: 1px solid #ebe2d5;
+}
+
+.brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #8c5a32;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+/* Đổi màu icon hạt cà phê trên logo cho nổi bật trên nền sữa */
+.brand-header svg {
+  fill: #8c5a32;
+}
+
+.illustration-box {
+  max-width: 280px;
+  width: 100%;
+  margin: 24px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.coffee-hero-img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(38, 23, 16, 0.12));
+}
+
+.brand-tagline {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  line-height: 1.35;
+  margin: 0;
+  color: #261710;
+}
+
+.brand-tagline span {
+  display: block;
+  color: #8c5a32;
+}
+
+/* Cột bên phải: Nền kem ấm */
+.login-right {
+  flex: 1;
+  background-color: #faf7f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+.login-form-box {
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  color: #261710;
+  margin: 0 0 8px 0;
+}
+
+.login-subtitle {
+  color: #4a3f3a;
+  font-size: 15px;
+  margin: 0 0 32px 0;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #261710;
+  margin-bottom: 8px;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  color: #261710;
+  background-color: #ffffff;
+  border: 1px solid #d6cfc7;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  border-color: #261710;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #8c827a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+.forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -10px;
+  margin-bottom: 24px;
+}
+
+.forgot-link {
+  font-size: 13px;
+  color: #261710;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 13px;
+  background-color: #2c1a12;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background-color: #3e251a;
+}
+
+.submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.error-alert {
+  background-color: #fdecea;
+  color: #b71c1c;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-bottom: 20px;
+  border: 1px solid #f5c6cb;
+}
+
+.register-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: #4a3f3a;
+}
+
+.register-footer a {
+  color: #261710;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .login-wrapper {
+    flex-direction: column;
+  }
+  .login-left {
+    padding: 32px 20px;
+  }
+}

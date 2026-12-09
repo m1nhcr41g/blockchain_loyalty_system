@@ -31,6 +31,20 @@ async function createInvoice(data) {
     return await invoiceRepository.createInvoice(data);
 }
 
+async function lookupCustomerByPhone(phone) {
+    const cleanPhone = typeof phone === "string" ? phone.trim() : "";
+    if (!cleanPhone) {
+        throw createError("Số điện thoại là bắt buộc", "CUSTOMER_PHONE_REQUIRED");
+    }
+
+    const customer = await invoiceRepository.findCustomerByPhone(cleanPhone);
+    if (!customer) {
+        throw createError("Không tìm thấy khách hàng với số điện thoại này", "CUSTOMER_NOT_FOUND");
+    }
+
+    return customer;
+}
+
 async function payInvoice(invoiceId) {
     if (!invoiceId) {
         throw createError("invoiceId là bắt buộc", "INVOICE_ID_REQUIRED");
@@ -124,6 +138,7 @@ async function payInvoice(invoiceId) {
 }
 module.exports = {
     createInvoice,
+    lookupCustomerByPhone,
     payInvoice,
     cancelInvoice,
     getInvoiceById,

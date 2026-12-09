@@ -7,6 +7,27 @@ function createError(message, code) {
     return error;
 }
 
+// Tìm khách hàng theo số điện thoại
+async function findCustomerByPhone(phone) {
+    const pool = await poolPromise;
+    const result = await pool.request()
+        .input("phone", sql.VarChar(20), phone)
+        .query(`
+            SELECT TOP 1
+                u.userId,
+                u.userId AS customerId,
+                u.fullName,
+                u.phone,
+                u.email,
+                u.status
+            FROM Users u
+            INNER JOIN Customers c ON c.userId = u.userId
+            WHERE u.phone = @phone
+        `);
+
+    return result.recordset[0] || null;
+}
+
 // Lấy chi tiết hóa đơn
 async function findInvoiceById(invoiceId) {
     const pool = await poolPromise;
@@ -397,6 +418,7 @@ async function findAllInvoices(filters = {}) {
 }
 
 module.exports = {
+    findCustomerByPhone,
     findInvoiceById,
     createInvoice,
     payInvoice,

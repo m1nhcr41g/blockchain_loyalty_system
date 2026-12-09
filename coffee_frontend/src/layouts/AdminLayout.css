@@ -1,0 +1,182 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  background-color: #ffffff;
+  color: #261710;
+}
+
+/* Sidebar nền màu sữa giống */
+.admin-sidebar {
+  width: 250px;
+  background-color: #f5efe6;
+  border-right: 1px solid #e6dccf;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.sidebar-brand {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e6dccf;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: #2c1a12;
+  color: #d4af6a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.brand-text h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #261710;
+}
+
+.brand-text span {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #8c5a32;
+  font-weight: 600;
+}
+
+.sidebar-menu {
+  padding: 16px 12px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.menu-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8c7a6b;
+  letter-spacing: 1px;
+  padding: 12px 12px 6px;
+  text-transform: uppercase;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #4a3f3a;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  transition: all 0.2s;
+}
+
+.menu-item:hover {
+  background-color: #ebe2d5;
+  color: #261710;
+}
+
+.menu-item.active {
+  background-color: #2c1a12;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid #e6dccf;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-profile-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-avatar-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #d4af6a;
+  color: #261710;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-info-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #261710;
+}
+
+.admin-info-role {
+  font-size: 11px;
+  color: #8c5a32;
+}
+
+.logout-icon-btn {
+  background: none;
+  border: none;
+  color: #6e5d54;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.logout-icon-btn:hover {
+  background-color: #ebe2d5;
+  color: #b71c1c;
+}
+
+/* Cột nội dung bên phải nền trắng */
+.admin-main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  min-width: 0;
+}
+
+.admin-topbar {
+  height: 68px;
+  border-bottom: 1px solid #efe9e0;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+}
+
+.topbar-title-group h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.topbar-breadcrumb {
+  font-size: 12px;
+  color: #8c7a6b;
+  margin-top: 2px;
+}
+
+.admin-content-area {
+  padding: 28px 32px;
+  flex: 1;
+  background-color: #ffffff;
+}
