@@ -8,9 +8,6 @@ function createError(message, code) {
 }
 
 async function createInvoice(data) {
-    if (!data.customerId) {
-        throw createError("customerId là bắt buộc", "CUSTOMER_ID_REQUIRED");
-    }
     if (!data.staffId) {
         throw createError("Không xác định được nhân viên đăng nhập", "STAFF_ID_REQUIRED");
     }
@@ -28,7 +25,21 @@ async function createInvoice(data) {
             );
         }
     }
-    return await invoiceRepository.createInvoice(data);
+
+    let resolvedCustomerId = data.customerId || null;
+    if (!resolvedCustomerId && data.customerPhone && String(data.customerPhone).trim()) {
+        const foundCustomer = await invoiceRepository.findCustomerByPhone(
+            String(data.customerPhone).trim()
+        );
+        if (foundCustomer?.customerId) {
+            resolvedCustomerId = foundCustomer.customerId;
+        }
+    }
+
+    return await invoiceRepository.createInvoice({
+        ...data,
+        customerId: resolvedCustomerId,
+    });
 }
 
 async function lookupCustomerByPhone(phone) {
@@ -43,14 +54,6 @@ async function lookupCustomerByPhone(phone) {
     }
 
     return customer;
-}
-
-async function payInvoice(invoiceId) {
-    if (!invoiceId) {
-        throw createError("invoiceId là bắt buộc", "INVOICE_ID_REQUIRED");
-    }
-
-    return await invoiceRepository.payInvoice(invoiceId);
 }
 
 async function cancelInvoice(invoiceId) {
@@ -113,13 +116,14 @@ async function getAllInvoices(filters) {
 
     return await invoiceRepository.findAllInvoices(filters);
 }
+
 async function payInvoice(invoiceId) {
     if (!invoiceId) {
         throw createError("invoiceId là bắt buộc", "INVOICE_ID_REQUIRED");
     }
 
     const result = await invoiceRepository.payInvoice(invoiceId);
-    if (result.pendingTransactionId) {
+    if (result.pendingTransactionId && result.customerId) {
         try {
             const blockchainTx = await blockchainService.processPendingTransaction(
                 result.pendingTransactionId
@@ -136,6 +140,7 @@ async function payInvoice(invoiceId) {
     delete result.pendingTransactionId;
     return result;
 }
+
 module.exports = {
     createInvoice,
     lookupCustomerByPhone,

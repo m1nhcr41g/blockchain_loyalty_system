@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Plus, Search, CheckCircle2, Eye, X, Ban } from 'lucide-react';
+import { Link } from 'react-router';
+import { Plus, Search, CheckCircle2, Eye, X, Ban, Gift } from 'lucide-react';
 import toast from 'react-hot-toast';
 import invoiceApi from '../../api/invoiceApi.js';
 import '../admin/ProductPages.css';
@@ -24,6 +24,10 @@ function formatDateTime(dateStr) {
   });
 }
 
+function getErrMsg(err, fallback) {
+  return err?.response?.data?.message || err?.message || fallback;
+}
+
 export default function StaffInvoicesPage() {
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,13 +40,15 @@ export default function StaffInvoicesPage() {
     setLoading(true);
     try {
       const res = await invoiceApi.getAll();
-      const rawData = res?.data ?? res;
+      const rawData = res?.data?.data ?? res?.data ?? res;
       const list = Array.isArray(rawData)
         ? rawData
         : rawData?.invoices || rawData?.items || rawData?.rows || [];
       setInvoices(list);
     } catch (err) {
-      toast.error(err?.message || 'Không tải được danh sách hóa đơn!');
+      if (err?.response?.status !== 403) {
+        toast.error(getErrMsg(err, 'Không tải được danh sách hóa đơn!'));
+      }
     } finally {
       setLoading(false);
     }
@@ -72,7 +78,7 @@ export default function StaffInvoicesPage() {
     setSelectedInvoice(inv);
     try {
       const res = await invoiceApi.getById(id);
-      const detailData = res?.data ?? res;
+      const detailData = res?.data?.data ?? res?.data ?? res;
       if (detailData) setSelectedInvoice(detailData);
     } catch {
       // Giữ dữ liệu tóm tắt nếu không tải thêm được chi tiết
@@ -86,8 +92,8 @@ export default function StaffInvoicesPage() {
     setActionId(id);
     try {
       const res = await invoiceApi.confirmPayment(id);
-      const updated = res?.data ?? res;
-      toast.success(`Đã xác nhận thanh toán hóa đơn (PAID)`);
+      const updated = res?.data?.data ?? res?.data ?? res;
+      toast.success('Đã xác nhận thanh toán hóa đơn (PAID)');
       await fetchInvoices();
       if (selectedInvoice && (selectedInvoice.invoiceId ?? selectedInvoice.id) === id) {
         setSelectedInvoice((prev) => ({
@@ -97,7 +103,7 @@ export default function StaffInvoicesPage() {
         }));
       }
     } catch (err) {
-      toast.error(err?.message || 'Xác nhận thanh toán thất bại!');
+      toast.error(getErrMsg(err, 'Xác nhận thanh toán thất bại!'));
     } finally {
       setActionId(null);
     }
@@ -116,7 +122,7 @@ export default function StaffInvoicesPage() {
         setSelectedInvoice((prev) => ({ ...prev, paymentStatus: 'CANCELLED' }));
       }
     } catch (err) {
-      toast.error(err?.message || 'Hủy hóa đơn thất bại!');
+      toast.error(getErrMsg(err, 'Hủy hóa đơn thất bại!'));
     } finally {
       setActionId(null);
     }
@@ -132,9 +138,11 @@ export default function StaffInvoicesPage() {
           </p>
         </div>
 
-        <Link to="/staff/pos" className="btn-gold">
-          <Plus size={18} /> Tạo hóa đơn mới (POS)
-        </Link>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <Link to="/staff/pos" className="btn-gold">
+            <Plus size={18} /> Tạo hóa đơn mới (POS)
+          </Link>
+        </div>
       </div>
 
       <div className="white-card">
@@ -280,7 +288,6 @@ export default function StaffInvoicesPage() {
         </table>
       </div>
 
-      {/* Modal chi tiết hóa đơn */}
       {selectedInvoice && (
         <div
           style={{

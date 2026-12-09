@@ -26,6 +26,10 @@ function formatDateTime(dateStr) {
   });
 }
 
+function getErrMsg(err, fallback) {
+  return err?.response?.data?.message || err?.message || fallback;
+}
+
 export default function StaffRedemptionsPage() {
   const [redemptions, setRedemptions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,9 +53,9 @@ export default function StaffRedemptionsPage() {
         : rawData?.redemptions || rawData?.items || rawData?.rows || [];
       setRedemptions(list);
     } catch (err) {
-      toast.error(
-        err?.response?.data?.message || err?.message || 'Không tải được danh sách đổi quà!'
-      );
+      if (err?.response?.status !== 403) {
+        toast.error(getErrMsg(err, 'Không tải được danh sách đổi quà!'));
+      }
     } finally {
       setLoading(false);
     }
@@ -81,9 +85,7 @@ export default function StaffRedemptionsPage() {
         setLookupResult(found);
       }
     } catch (err) {
-      toast.error(
-        err?.response?.data?.message || err?.message || 'Không tra cứu được mã đổi quà!'
-      );
+      toast.error(getErrMsg(err, 'Không tra cứu được mã đổi quà!'));
     } finally {
       setLookupLoading(false);
     }
@@ -122,9 +124,7 @@ export default function StaffRedemptionsPage() {
         setSelectedItem((prev) => ({ ...prev, status: 'DELIVERED' }));
       }
     } catch (err) {
-      toast.error(
-        err?.response?.data?.message || err?.message || 'Xác nhận giao quà thất bại!'
-      );
+      toast.error(getErrMsg(err, 'Xác nhận giao quà thất bại!'));
     } finally {
       setDeliveringId(null);
     }

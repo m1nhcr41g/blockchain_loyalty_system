@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
 import authApi from '../../api/authApi';
 import './LoginPage.css';
@@ -28,8 +28,8 @@ export default function LoginPage() {
       // Điều hướng theo vai trò từ Backend
       const role = (user?.role || user?.roleName || '').toUpperCase();
       if (role === 'ADMIN') navigate('/admin/products');
-      else if (role === 'STAFF') navigate('/staff/pos');
-      else navigate('/menu');
+      else if (role === 'STAFF') navigate('/staff');
+      else navigate('/customer/profile');
     } catch (err) {
       setError(err.response?.data?.message || 'Email hoặc mật khẩu không chính xác.');
     } finally {
@@ -50,7 +50,7 @@ export default function LoginPage() {
 
         {/* Minh họa SVG ly cà phê & huy hiệu điểm thưởng */}
         <div className="illustration-box">
-            <img src={coffeeImg} alt="Iced Milk Coffee" className="coffee-hero-img" />
+          <img src={coffeeImg} alt="Iced Milk Coffee" className="coffee-hero-img" />
         </div>
 
         <h1 className="brand-tagline">
@@ -109,6 +109,7 @@ export default function LoginPage() {
                 Quên mật khẩu?
               </Link>
             </div>
+
             <button type="submit" className="submit-btn" disabled={loading}>
               {loading ? 'Signing In...' : 'Sign In'}
             </button>
