@@ -29,7 +29,7 @@ export default function StaffLayout() {
           </div>
           <div className="brand-text">
             <h2>TriBean Coffee</h2>
-            <span>STAFF PORTAL</span>
+            <span>Nhân viên</span>
           </div>
         </div>
 
@@ -88,7 +88,7 @@ export default function StaffLayout() {
         <header className="admin-topbar">
           <div className="topbar-title-group">
             <h1>Quầy Nhân Viên</h1>
-            <div className="topbar-breadcrumb">Đổi quà · Tạo hóa đơn POS · Lịch sử hóa đơn</div>
+            {/* <div className="topbar-breadcrumb">Đổi quà · Tạo hóa đơn POS · Lịch sử hóa đơn</div> */}
           </div>
         </header>
 

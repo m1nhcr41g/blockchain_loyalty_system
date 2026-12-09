@@ -132,16 +132,15 @@ export default function StaffInvoicesPage() {
     <div>
       <div className="page-top-bar">
         <div>
-          <h2 className="page-heading">Invoices Management</h2>
-          <p className="page-subtext">
+          {/* <h2 className="page-heading">Quản lý hóa đơn</h2> */}
+          {/* <p className="page-subtext">
             Theo dõi hóa đơn quầy, xác nhận thanh toán UNPAID và kiểm tra trạng thái tích điểm.
-          </p>
+          </p> */}
         </div>
-
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link to="/staff/pos" className="btn-gold">
-            <Plus size={18} /> Tạo hóa đơn mới (POS)
-          </Link>
+        <div style={{ display: 'flex', gap: '1px', flexWrap: 'wrap', alignItems: 'center' }}>
+          {/* <Link to="/staff/pos" className="btn-gold">
+            <Plus size={15} /> Tạo hóa đơn mới (POS)
+          </Link> */}
         </div>
       </div>
 

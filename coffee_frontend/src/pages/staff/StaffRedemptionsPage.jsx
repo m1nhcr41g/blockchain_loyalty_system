@@ -174,14 +174,14 @@ export default function StaffRedemptionsPage() {
 
   return (
     <div>
-      <div className="page-top-bar">
+      {/* <div className="page-top-bar">
         <div>
           <h2 className="page-heading">Redemptions & Deliveries</h2>
           <p className="page-subtext">
             Kiểm tra mã đổi quà của khách, đối chiếu xác nhận blockchain và bàn giao quà thưởng.
           </p>
         </div>
-      </div>
+      </div> */}
 
       {/* Khung tra cứu nhanh theo redemptionCode */}
       <div
@@ -195,7 +195,7 @@ export default function StaffRedemptionsPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
           <Gift size={18} color="#8c5a32" />
           <h3 className="card-section-title" style={{ margin: 0 }}>
-            Tra cứu nhanh mã đổi quà (redemptionCode)
+            Tra cứu nhanh mã đổi quà
           </h3>
         </div>
 
