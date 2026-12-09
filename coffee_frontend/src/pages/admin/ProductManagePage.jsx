@@ -4,6 +4,8 @@ import { Plus, Pencil, Ban, CheckCircle, Image as ImageIcon } from 'lucide-react
 import productApi from '../../api/productApi';
 import './ProductPages.css';
 
+const BACKEND_URL = 'http://localhost:5000';
+
 export default function ProductManagePage() {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
@@ -18,9 +20,20 @@ export default function ProductManagePage() {
     try {
       const res = await productApi.getAll();
       const payload = res.data?.data !== undefined ? res.data.data : res.data;
-      const list = Array.isArray(payload)
-        ? payload
-        : payload?.items || Object.values(payload || {}).find((v) => Array.isArray(v)) || [];
+      let list = [];
+
+      if (Array.isArray(payload)) {
+        list = payload;
+      } else if (payload && typeof payload === 'object') {
+        list =
+          payload.products ||
+          payload.items ||
+          payload.rows ||
+          payload.list ||
+          Object.values(payload).find((val) => Array.isArray(val)) ||
+          [];
+      }
+
       setProducts(list);
     } catch (err) {
       console.error('Lỗi tải danh sách sản phẩm:', err);
@@ -37,8 +50,18 @@ export default function ProductManagePage() {
     setCurrentPage(1);
   }, [searchTerm, statusFilter]);
 
+  const getImageUrl = (rawUrl) => {
+    if (!rawUrl) return '';
+    const normalized = rawUrl.replace(/\\/g, '/');
+    if (normalized.includes('/uploads/')) {
+      const relativePath = normalized.substring(normalized.indexOf('/uploads/'));
+      return `${BACKEND_URL}${relativePath}`;
+    }
+    if (normalized.startsWith('http')) return normalized;
+    return `${BACKEND_URL}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
+  };
+
   const handleToggleStatus = async (id, name, currentActive) => {
-    // Giá trị gửi xuống Backend giữ nguyên ACTIVE / INACTIVE
     const nextStatus = currentActive ? 'INACTIVE' : 'ACTIVE';
     const actionText = currentActive ? 'ngừng bán' : 'mở bán lại';
     if (!window.confirm(`Bạn có chắc muốn ${actionText} sản phẩm "${name}"?`)) return;
@@ -127,20 +150,17 @@ export default function ProductManagePage() {
               paginatedProducts.map((item) => {
                 const id = item.productId || item.id;
                 const name = item.productName || item.name;
+                const imgSrc = getImageUrl(item.imageUrl);
                 const active = item.status === 'ACTIVE' || item.isAvailable === true;
 
                 return (
                   <tr key={id}>
                     <td>
-                      {item.imageUrl ? (
+                      {imgSrc ? (
                         <img
-                          src={
-                            item.imageUrl.startsWith('http')
-                              ? item.imageUrl
-                              : `http://localhost:5000${item.imageUrl}`
-                          }
+                          src={imgSrc}
                           alt={name}
-                          className="product-thumb-img"
+                          className="product-thumb-img thumb-img"
                           style={{
                             width: '48px',
                             height: '48px',
@@ -150,7 +170,7 @@ export default function ProductManagePage() {
                         />
                       ) : (
                         <div
-                          className="product-thumb-placeholder"
+                          className="product-thumb-placeholder thumb-img"
                           style={{
                             width: '48px',
                             height: '48px',

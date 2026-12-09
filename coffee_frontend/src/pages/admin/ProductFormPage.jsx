@@ -90,7 +90,9 @@ export default function ProductFormPage() {
         <div>
           <h2 className="page-heading">{isEditMode ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm mới'}</h2>
           <p className="page-subtext">
-            {isEditMode ? 'Cập nhật thông tin chi tiết, giá bán, hoặc hình ảnh sản phẩm.' : 'Điền thông tin chi tiết để thêm sản phẩm mới vào thực đơn.'}
+            {isEditMode
+              ? 'Cập nhật thông tin chi tiết, giá bán hoặc hình ảnh sản phẩm.'
+              : 'Điền thông tin chi tiết để thêm sản phẩm mới vào thực đơn.'}
           </p>
         </div>
         <Link to="/admin/products" className="btn-outline">
@@ -99,7 +101,7 @@ export default function ProductFormPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="form-two-col">
-        {/* Khối bên trái: Chỉ giữ đúng 3 trường theo bảng dbo.Products */}
+        {/* Khối bên trái: Thông tin sản phẩm */}
         <div className="white-card">
           <h3 className="card-section-title">Thông tin sản phẩm</h3>
 
@@ -108,7 +110,7 @@ export default function ProductFormPage() {
             <input
               type="text"
               className="form-control"
-              placeholder="e.g. Cà Phê Sữa Đá, Trà sen vàng"
+              placeholder="Ví dụ: Cà Phê Sữa Đá, Trà sen vàng"
               required
               value={formData.productName}
               onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
@@ -148,7 +150,7 @@ export default function ProductFormPage() {
           </div>
         </div>
 
-        {/* Khối bên phải: Main Image + Status + Nút hành động */}
+        {/* Khối bên phải: Hình ảnh + Trạng thái + Nút hành động */}
         <div className="right-col-stack">
           <div className="white-card">
             <h3 className="card-section-title">Hình ảnh chính</h3>
@@ -165,8 +167,12 @@ export default function ProductFormPage() {
               ) : (
                 <>
                   <Plus size={26} color="#8c7a6b" style={{ marginBottom: '8px' }} />
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#261710' }}>Nhấn để tải ảnh lên</div>
-                  <div style={{ fontSize: '12px', color: '#8c7a6b', marginTop: '4px' }}> Hỗ trợ PNG, JPG tối đa 5MB</div>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#261710' }}>
+                    Nhấn để tải ảnh lên
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#8c7a6b', marginTop: '4px' }}>
+                    Hỗ trợ PNG, JPG tối đa 5MB
+                  </div>
                 </>
               )}
             </div>
@@ -184,11 +190,20 @@ export default function ProductFormPage() {
             </select>
           </div>
 
-          <button type="submit" className="btn-gold" style={{ width: '100%', padding: '12px' }} disabled={loading}>
-            {loading ? 'Lưu thay đổi' : isEditMode ? 'Update Product' : 'Thêm sản phẩm'}
+          <button
+            type="submit"
+            className="btn-gold"
+            style={{ width: '100%', padding: '12px' }}
+            disabled={loading}
+          >
+            {loading ? 'Đang lưu...' : isEditMode ? 'Cập nhật sản phẩm' : 'Thêm sản phẩm'}
           </button>
 
-          <Link to="/admin/products" className="btn-outline" style={{ width: '100%', padding: '11px' }}>
+          <Link
+            to="/admin/products"
+            className="btn-outline"
+            style={{ width: '100%', padding: '11px' }}
+          >
             Hủy
           </Link>
         </div>

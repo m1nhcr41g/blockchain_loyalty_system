@@ -28,7 +28,7 @@ export default function LoginPage() {
       // Điều hướng theo vai trò từ Backend
       const role = (user?.role || user?.roleName || '').toUpperCase();
       if (role === 'ADMIN') navigate('/admin/products');
-      else if (role === 'STAFF') navigate('/staff/customers');
+      else if (role === 'STAFF') navigate('/staff');
       else navigate('/customer/profile');
     } catch (err) {
       setError(err.response?.data?.message || 'Email hoặc mật khẩu không chính xác.');
@@ -50,7 +50,7 @@ export default function LoginPage() {
 
         {/* Minh họa SVG ly cà phê & huy hiệu điểm thưởng */}
         <div className="illustration-box">
-            <img src={coffeeImg} alt="Iced Milk Coffee" className="coffee-hero-img" />
+          <img src={coffeeImg} alt="Iced Milk Coffee" className="coffee-hero-img" />
         </div>
 
         <h1 className="brand-tagline">
