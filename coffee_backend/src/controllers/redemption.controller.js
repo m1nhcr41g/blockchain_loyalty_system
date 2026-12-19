@@ -64,6 +64,22 @@ async function getMyRedemptions(req, res) {
     }
 }
 
+// MỚI: Lấy toàn bộ danh sách đơn đổi quà cho ADMIN & STAFF
+async function getAllRedemptions(req, res) {
+    try {
+        const redemptions = await redemptionService.getAllRedemptions(req.query);
+
+        return res.status(200).json({
+            success: true,
+            message: "Lấy danh sách đơn đổi quà thành công",
+            data: redemptions,
+            error: null
+        });
+    } catch (error) {
+        return handleError(res, error);
+    }
+}
+
 async function getRedemptionByCode(req, res) {
     try {
         const redemption = await redemptionService.getRedemptionByCode(
@@ -102,6 +118,7 @@ async function deliverRedemption(req, res) {
 module.exports = {
     createRedemption,
     getMyRedemptions,
+    getAllRedemptions,
     getRedemptionByCode,
     deliverRedemption
 };

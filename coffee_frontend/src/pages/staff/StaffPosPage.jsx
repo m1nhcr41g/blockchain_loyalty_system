@@ -14,8 +14,10 @@ import {
 import toast from 'react-hot-toast';
 import productApi from '../../api/productApi';
 import pointRuleApi from '../../api/pointRuleApi';
+import promotionApi from '../../api/promotionApi';
 import invoiceApi from '../../api/invoiceApi';
 import '../admin/ProductPages.css';
+import './StaffPosPage.css';
 
 const BACKEND_URL = 'http://localhost:5000';
 
@@ -121,6 +123,7 @@ function pickActiveRule(list) {
 export default function StaffPosPage() {
   const [products, setProducts] = useState([]);
   const [activeRule, setActiveRule] = useState(null);
+  const [activePromotions, setActivePromotions] = useState([]);
   const [inferredRate, setInferredRate] = useState(0);
   const [loadingMenu, setLoadingMenu] = useState(true);
 
@@ -142,9 +145,10 @@ export default function StaffPosPage() {
   const loadPosData = async () => {
     setLoadingMenu(true);
     try {
-      const [prodRes, ruleRes] = await Promise.allSettled([
+      const [prodRes, ruleRes, promoRes] = await Promise.allSettled([
         productApi.getPublicAll(),
         pointRuleApi.getAll('ACTIVE'),
+        promotionApi.getPublicAll(),
       ]);
 
       if (prodRes.status === 'fulfilled') {
@@ -163,6 +167,22 @@ export default function StaffPosPage() {
         }
         setActiveRule(pickActiveRule(listRule));
       }
+
+      if (promoRes.status === 'fulfilled') {
+        const rawPromo = promoRes.value?.data?.data ?? promoRes.value?.data;
+        const listPromo = Array.isArray(rawPromo)
+          ? rawPromo
+          : rawPromo?.promotions || rawPromo?.items || rawPromo?.rows || [];
+        const now = Date.now();
+        const validPromos = listPromo.filter((p) => {
+          const isActive = String(p?.status || '').toUpperCase() === 'ACTIVE';
+          const isBonus = String(p?.promotionType || '').toLowerCase() === 'bonus_point';
+          const startOk = !p?.startDate || new Date(p.startDate).getTime() <= now;
+          const endOk = !p?.endDate || new Date(p.endDate).getTime() >= now;
+          return isActive && isBonus && startOk && endOk;
+        });
+        setActivePromotions(validPromos);
+      }
     } catch {
       toast.error('Không tải được dữ liệu quầy POS');
     } finally {
@@ -173,6 +193,12 @@ export default function StaffPosPage() {
   useEffect(() => {
     loadPosData();
   }, []);
+
+  const getProductBonusPoints = (productId) => {
+    return activePromotions
+      .filter((p) => String(p.productId) === String(productId))
+      .reduce((sum, p) => sum + Number(p.bonusPoint ?? p.bonusPoints ?? 0), 0);
+  };
 
   const handleLookupCustomer = async (overridePhone) => {
     const targetPhone = String(overridePhone ?? customerPhone).trim();
@@ -306,10 +332,10 @@ export default function StaffPosPage() {
       return { basePoints: 0, bonusPoints: 0, totalPoints: 0, eligible: false };
     }
 
-    const bonusPoints = cartItems.reduce(
-      (sum, item) => sum + Number(item.bonusPoints || 0) * item.quantity,
-      0
-    );
+    const bonusPoints = cartItems.reduce((sum, item) => {
+      const productBonus = getProductBonusPoints(item.productId);
+      return sum + productBonus * item.quantity;
+    }, 0);
 
     if (pointRateDisplay <= 0) {
       return { basePoints: 0, bonusPoints, totalPoints: bonusPoints, eligible: true };
@@ -324,7 +350,15 @@ export default function StaffPosPage() {
       totalPoints: basePoints + bonusPoints,
       eligible,
     };
-  }, [matchedCustomer, customerPhone, cartItems, totalAmount, pointRateDisplay, minAmountDisplay]);
+  }, [
+    matchedCustomer,
+    customerPhone,
+    cartItems,
+    activePromotions,
+    totalAmount,
+    pointRateDisplay,
+    minAmountDisplay,
+  ]);
 
   const applyPaidResult = (created, paidData) => {
     const paidAmount = Number(paidData?.totalAmount ?? created?.totalAmount ?? totalAmount);
@@ -429,41 +463,20 @@ export default function StaffPosPage() {
   };
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: '1.55fr 1fr',
-        gap: '20px',
-        alignItems: 'start',
-      }}
-    >
+    <div className="pos-layout">
       {/* CỘT TRÁI: DANH SÁCH ĐỒ UỐNG */}
       <div className="white-card">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '12px',
-            marginBottom: '16px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="pos-menu-header">
+          <div className="pos-title-group">
             <Coffee size={20} color="#8c5a32" />
-            <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Thực đơn đồ uống</h2>
+            <h2 className="pos-section-title">Thực đơn đồ uống</h2>
           </div>
 
-          <div style={{ position: 'relative', width: '250px' }}>
-            <Search
-              size={15}
-              color="#8c7a6b"
-              style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }}
-            />
+          <div className="pos-search-box">
+            <Search size={15} color="#8c7a6b" className="pos-search-icon" />
             <input
               type="text"
-              className="form-control"
-              style={{ paddingLeft: '36px' }}
+              className="form-control pos-search-input"
               placeholder="Tìm tên món..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -471,124 +484,64 @@ export default function StaffPosPage() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '18px' }}>
-          {categories.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={active ? 'btn-gold' : 'btn-outline'}
-                style={{ padding: '6px 14px', fontSize: '13px' }}
-              >
-                {cat === 'ALL' ? 'Tất cả' : cat}
-              </button>
-            );
-          })}
+        <div className="pos-categories">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`${selectedCategory === cat ? 'btn-gold' : 'btn-outline'} pos-category-btn`}
+            >
+              {cat === 'ALL' ? 'Tất cả' : cat}
+            </button>
+          ))}
         </div>
 
         {loadingMenu ? (
-          <div style={{ padding: '32px', textAlign: 'center', color: '#6e5d54' }}>
-            Đang tải thực đơn...
-          </div>
+          <div className="pos-menu-state">Đang tải thực đơn...</div>
         ) : filteredProducts.length === 0 ? (
-          <div style={{ padding: '32px', textAlign: 'center', color: '#8c7a6b' }}>
-            Không tìm thấy đồ uống phù hợp.
-          </div>
+          <div className="pos-menu-state empty">Không tìm thấy đồ uống phù hợp.</div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))',
-              gap: '14px',
-            }}
-          >
+          <div className="pos-product-grid">
             {filteredProducts.map((product) => {
               const imgSrc = getImageUrl(product.imageUrl);
+              const bonusPts = getProductBonusPoints(product.productId);
+
               return (
                 <button
                   key={product.productId}
                   type="button"
                   onClick={() => addToCart(product)}
-                  style={{
-                    textAlign: 'left',
-                    backgroundColor: '#fffdf9',
-                    border: '1px solid #e6dccf',
-                    borderRadius: '12px',
-                    padding: '12px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                    transition: 'all 0.15s ease',
-                  }}
+                  className="pos-product-card"
                 >
                   <div>
-                    {imgSrc ? (
-                      <img
-                        src={imgSrc}
-                        alt={product.productName}
-                        style={{
-                          width: '100%',
-                          height: '110px',
-                          objectFit: 'cover',
-                          borderRadius: '8px',
-                          marginBottom: '10px',
-                          border: '1px solid #efe7db',
-                        }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          width: '100%',
-                          height: '110px',
-                          borderRadius: '8px',
-                          marginBottom: '10px',
-                          backgroundColor: '#f5efe6',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#8c7a6b',
-                        }}
-                      >
-                        <Coffee size={26} />
-                      </div>
-                    )}
+                    <div className="pos-product-img-wrap">
+                      {imgSrc ? (
+                        <img
+                          src={imgSrc}
+                          alt={product.productName}
+                          className="pos-product-img"
+                        />
+                      ) : (
+                        <div className="pos-product-img-placeholder">
+                          <Coffee size={26} />
+                        </div>
+                      )}
 
-                    <div style={{ fontWeight: 700, fontSize: '14px', color: '#261710' }}>
-                      {product.productName}
+                      {bonusPts > 0 && (
+                        <span className="pos-bonus-badge">
+                          <Coins size={11} />+{bonusPts} điểm
+                        </span>
+                      )}
                     </div>
-                    <div style={{ fontSize: '12px', color: '#8c7a6b', marginTop: '2px' }}>
-                      {product.category || 'Đồ uống'}
-                    </div>
+
+                    <div className="pos-product-name">{product.productName}</div>
+                    <div className="pos-product-category">{product.category || 'Đồ uống'}</div>
                   </div>
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      paddingTop: '6px',
-                      borderTop: '1px dashed #e6dccf',
-                    }}
-                  >
-                    <span style={{ fontWeight: 700, fontSize: '14px', color: '#8c5a32' }}>
-                      {formatVND(product.price)}
-                    </span>
-                    <span
-                      style={{
-                        width: '26px',
-                        height: '26px',
-                        borderRadius: '7px',
-                        backgroundColor: '#d49b35',
-                        color: '#fff',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
+                  <div className="pos-product-footer">
+                    <span className="pos-product-price">{formatVND(product.price)}</span>
+                    <span className="pos-add-btn">
                       <Plus size={15} />
                     </span>
                   </div>
@@ -600,158 +553,85 @@ export default function StaffPosPage() {
       </div>
 
       {/* CỘT PHẢI: HÓA ĐƠN & TÍCH ĐIỂM */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="pos-sidebar">
         <div className="white-card">
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '14px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="pos-cart-header">
+            <div className="pos-title-group">
               <Receipt size={19} color="#8c5a32" />
-              <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Hóa đơn hiện tại</h2>
+              <h2 className="pos-section-title">Hóa đơn hiện tại</h2>
             </div>
 
             {cartItems.length > 0 && (
-              <button
-                type="button"
-                onClick={resetOrder}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#b71c1c',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
+              <button type="button" onClick={resetOrder} className="pos-reset-btn">
                 Làm mới
               </button>
             )}
           </div>
 
           {cartItems.length === 0 ? (
-            <div
-              style={{
-                padding: '28px 16px',
-                textAlign: 'center',
-                backgroundColor: '#faf7f0',
-                borderRadius: '10px',
-                border: '1px dashed #dfd3c3',
-                color: '#8c7a6b',
-                fontSize: '13px',
-                marginBottom: '16px',
-              }}
-            >
+            <div className="pos-cart-empty">
               Chưa có món nào. Bấm vào đồ uống bên trái để thêm vào hóa đơn.
             </div>
           ) : (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-                maxHeight: '280px',
-                overflowY: 'auto',
-                marginBottom: '16px',
-                paddingRight: '4px',
-              }}
-            >
-              {cartItems.map((item) => (
-                <div
-                  key={item.productId}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                    padding: '10px 12px',
-                    borderRadius: '10px',
-                    backgroundColor: '#faf7f0',
-                    border: '1px solid #ede4d7',
-                  }}
-                >
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: '14px', color: '#261710' }}>
-                      {item.productName}
+            <div className="pos-cart-list">
+              {cartItems.map((item) => {
+                const itemBonus = getProductBonusPoints(item.productId);
+                return (
+                  <div key={item.productId} className="pos-cart-item">
+                    <div className="pos-cart-item-info">
+                      <div className="pos-cart-item-name">
+                        <span>{item.productName}</span>
+                        {itemBonus > 0 && (
+                          <span className="pos-cart-bonus-tag">
+                            +{itemBonus * item.quantity} điểm KM
+                          </span>
+                        )}
+                      </div>
+                      <div className="pos-cart-item-meta">
+                        {formatVND(item.price)} x {item.quantity} ={' '}
+                        <strong>{formatVND(item.price * item.quantity)}</strong>
+                      </div>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#6e5d54' }}>
-                      {formatVND(item.price)} x {item.quantity} ={' '}
-                      <strong style={{ color: '#261710' }}>
-                        {formatVND(item.price * item.quantity)}
-                      </strong>
-                    </div>
-                  </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      style={{ padding: '4px 7px' }}
-                      onClick={() => updateQuantity(item.productId, -1)}
-                    >
-                      <Minus size={13} />
-                    </button>
-                    <span style={{ minWidth: '22px', textAlign: 'center', fontWeight: 700, fontSize: '13px' }}>
-                      {item.quantity}
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      style={{ padding: '4px 7px' }}
-                      onClick={() => updateQuantity(item.productId, 1)}
-                    >
-                      <Plus size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.productId)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#b71c1c',
-                        cursor: 'pointer',
-                        padding: '4px',
-                      }}
-                      title="Xóa món"
-                    >
-                      <Trash2 size={15} />
-                    </button>
+                    <div className="pos-cart-controls">
+                      <button
+                        type="button"
+                        className="btn-outline pos-qty-btn"
+                        onClick={() => updateQuantity(item.productId, -1)}
+                      >
+                        <Minus size={13} />
+                      </button>
+                      <span className="pos-qty-value">{item.quantity}</span>
+                      <button
+                        type="button"
+                        className="btn-outline pos-qty-btn"
+                        onClick={() => updateQuantity(item.productId, 1)}
+                      >
+                        <Plus size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.productId)}
+                        className="pos-remove-btn"
+                        title="Xóa món"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
-          {/* Tra cứu SĐT khách hàng để tích điểm (không bắt buộc) */}
-          <div
-            style={{
-              backgroundColor: '#fffdf9',
-              border: '1px solid #e6dccf',
-              borderRadius: '10px',
-              padding: '12px 14px',
-              marginBottom: '14px',
-            }}
-          >
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '13px',
-                fontWeight: 700,
-                color: '#261710',
-                marginBottom: '8px',
-              }}
-            >
+          {/* Tra cứu SĐT khách hàng */}
+          <div className="pos-customer-box">
+            <label className="pos-customer-label">
               <UserCheck size={15} color="#8c5a32" />
               Số điện thoại khách hàng (tích điểm — không bắt buộc)
             </label>
 
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div className="pos-customer-search">
               <input
                 type="tel"
                 className="form-control"
@@ -767,8 +647,7 @@ export default function StaffPosPage() {
               />
               <button
                 type="button"
-                className="btn-outline"
-                style={{ padding: '0 12px', whiteSpace: 'nowrap', fontSize: '12px' }}
+                className="btn-outline pos-lookup-btn"
                 disabled={lookupLoading || !customerPhone.trim()}
                 onClick={() => handleLookupCustomer()}
               >
@@ -778,13 +657,7 @@ export default function StaffPosPage() {
                 <button
                   type="button"
                   onClick={handleClearCustomer}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#8c7a6b',
-                    cursor: 'pointer',
-                    padding: '4px',
-                  }}
+                  className="pos-clear-customer-btn"
                   title="Xóa khách hàng"
                 >
                   <X size={16} />
@@ -793,76 +666,55 @@ export default function StaffPosPage() {
             </div>
 
             {matchedCustomer && (
-              <div
-                style={{
-                  marginTop: '10px',
-                  padding: '8px 10px',
-                  borderRadius: '8px',
-                  backgroundColor: '#f5efe6',
-                  border: '1px solid #e6dccf',
-                  fontSize: '12px',
-                  color: '#261710',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
+              <div className="pos-matched-customer">
                 <div>
                   <strong>{matchedCustomer.fullName}</strong>
                   {matchedCustomer.phone ? ` · ${matchedCustomer.phone}` : ''}
                 </div>
-                <span style={{ fontWeight: 700, color: '#8c5a32' }}>
+                <span className="pos-customer-points">
                   Hiện có: {matchedCustomer.currentPoints} điểm
                 </span>
               </div>
             )}
 
             {lookupMessage && !matchedCustomer && (
-              <div style={{ fontSize: '11px', color: '#8c5a32', marginTop: '6px' }}>
-                {lookupMessage}
-              </div>
+              <div className="pos-lookup-msg">{lookupMessage}</div>
             )}
 
-            <div
-              style={{
-                marginTop: '10px',
-                paddingTop: '10px',
-                borderTop: '1px dashed #e6dccf',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                fontSize: '13px',
-              }}
-            >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#6e5d54' }}>
+            <div className="pos-points-summary">
+              <span className="pos-points-label">
                 <Coins size={15} color="#d49b35" />
                 Điểm tích lũy dự kiến:
               </span>
-              <strong style={{ fontSize: '15px', color: '#8c5a32' }}>
+              <strong className="pos-points-value">
                 +{estimatedPoints.totalPoints} điểm
               </strong>
             </div>
 
+            {(matchedCustomer || customerPhone.trim()) && estimatedPoints.bonusPoints > 0 && (
+              <div className="pos-points-breakdown">
+                Gồm +{estimatedPoints.basePoints} điểm cơ bản và +{estimatedPoints.bonusPoints} điểm thưởng khuyến mãi.
+              </div>
+            )}
+
             {(matchedCustomer || customerPhone.trim()) &&
               pointRateDisplay > 0 &&
               !estimatedPoints.eligible && (
-                <div style={{ fontSize: '11px', color: '#b71c1c', marginTop: '4px' }}>
+                <div className="pos-points-warning">
                   Chưa đạt mức hóa đơn tối thiểu ({formatVND(minAmountDisplay)}) để tính điểm quy tắc chuẩn.
                 </div>
               )}
 
             {(matchedCustomer || customerPhone.trim()) && pointRateDisplay > 0 && (
-              <div style={{ fontSize: '11px', color: '#8c7a6b', marginTop: '4px' }}>
+              <div className="pos-points-rule">
                 Quy tắc đang áp dụng: {formatVND(pointRateDisplay)} = 1 điểm.
               </div>
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '10px', marginBottom: '16px' }}>
+          <div className="pos-payment-row">
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
-                Thanh toán
-              </label>
+              <label className="pos-field-label">Thanh toán</label>
               <select
                 className="form-control"
                 value={paymentMethod}
@@ -873,9 +725,7 @@ export default function StaffPosPage() {
               </select>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>
-                Ghi chú
-              </label>
+              <label className="pos-field-label">Ghi chú</label>
               <input
                 type="text"
                 className="form-control"
@@ -886,27 +736,15 @@ export default function StaffPosPage() {
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-              padding: '12px 0',
-              borderTop: '1px solid #e6dccf',
-              marginBottom: '14px',
-            }}
-          >
-            <span style={{ fontSize: '14px', fontWeight: 600, color: '#4a3f3a' }}>Tổng thanh toán</span>
-            <span style={{ fontSize: '22px', fontWeight: 700, color: '#261710' }}>
-              {formatVND(totalAmount)}
-            </span>
+          <div className="pos-total-row">
+            <span className="pos-total-label">Tổng thanh toán</span>
+            <span className="pos-total-amount">{formatVND(totalAmount)}</span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div className="pos-actions">
             <button
               type="button"
-              className="btn-gold"
-              style={{ width: '100%', padding: '12px' }}
+              className="btn-gold pos-submit-btn"
               disabled={submitting || cartItems.length === 0}
               onClick={() => handleCreateInvoice(true)}
             >
@@ -915,8 +753,7 @@ export default function StaffPosPage() {
 
             <button
               type="button"
-              className="btn-outline"
-              style={{ width: '100%', padding: '10px' }}
+              className="btn-outline pos-unpaid-btn"
               disabled={submitting || cartItems.length === 0}
               onClick={() => handleCreateInvoice(false)}
             >
@@ -926,12 +763,9 @@ export default function StaffPosPage() {
         </div>
 
         {currentInvoice && (
-          <div
-            className="white-card"
-            style={{ borderColor: '#d49b35', backgroundColor: '#fffdf9' }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <span style={{ fontWeight: 700, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div className="white-card pos-current-invoice">
+            <div className="pos-invoice-header">
+              <span className="pos-invoice-title">
                 <CheckCircle2 size={16} color="#2e6f40" />
                 Hóa đơn #{currentInvoice.invoiceId ?? currentInvoice.id ?? 'Mới'}
               </span>
@@ -942,21 +776,20 @@ export default function StaffPosPage() {
               </span>
             </div>
 
-            <div style={{ fontSize: '13px', color: '#6e5d54', marginBottom: '12px' }}>
-              Tổng tiền: <strong style={{ color: '#261710' }}>{formatVND(currentInvoice.totalAmount ?? totalAmount)}</strong>
+            <div className="pos-invoice-body">
+              Tổng tiền: <strong>{formatVND(currentInvoice.totalAmount ?? totalAmount)}</strong>
               {currentInvoice.status === 'PAID' && (matchedCustomer || customerPhone.trim()) && (
-                <div style={{ marginTop: '4px', color: '#2e6f40', fontWeight: 600 }}>
+                <div className="pos-invoice-bc-note">
                   Điểm thưởng đã kích hoạt & chờ đồng bộ lên Blockchain.
                 </div>
               )}
             </div>
 
-            <div style={{ display: 'flex', gap: '10px' }}>
+            <div className="pos-invoice-actions">
               {currentInvoice.status !== 'PAID' && (
                 <button
                   type="button"
-                  className="btn-gold"
-                  style={{ flex: 1, padding: '9px' }}
+                  className="btn-gold pos-invoice-action-btn"
                   disabled={submitting}
                   onClick={handlePayExistingInvoice}
                 >
@@ -965,8 +798,7 @@ export default function StaffPosPage() {
               )}
               <button
                 type="button"
-                className="btn-outline"
-                style={{ flex: 1, padding: '9px' }}
+                className="btn-outline pos-invoice-action-btn"
                 onClick={resetOrder}
               >
                 Hóa đơn mới

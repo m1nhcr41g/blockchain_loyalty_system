@@ -363,11 +363,66 @@ async function deliverRedemption(redemptionId, staffId) {
         throw error;
     }
 }
+// ADMIN & STAFF: lấy toàn bộ danh sách đơn đổi quà
+async function findAllRedemptions(query = {}) {
+    const pool = await poolPromise;
+    const request = pool.request();
+
+    let whereClause = "WHERE 1 = 1";
+
+    if (query.status) {
+        whereClause += " AND rr.status = @status";
+        request.input("status", sql.VarChar(20), query.status);
+    }
+
+    if (query.search) {
+        whereClause += `
+            AND (
+                rr.redemptionCode LIKE @search
+                OR customer.fullName LIKE @search
+                OR r.rewardName LIKE @search
+            )
+        `;
+        request.input("search", sql.NVarChar(200), `%${query.search}%`);
+    }
+
+    const result = await request.query(`
+        SELECT
+            rr.redemptionId,
+            rr.customerId,
+            customer.fullName AS customerName,
+            rr.rewardId,
+            r.rewardName,
+            r.imageUrl,
+            r.requiredPoint,
+            rr.staffId,
+            rr.redeemDate,
+            rr.pointUsed,
+            rr.redemptionCode,
+            rr.status,
+            pt.transactionId,
+            pt.txHash,
+            pt.status AS transactionStatus
+        FROM RewardRedemptions rr
+        INNER JOIN Users customer
+            ON customer.userId = rr.customerId
+        INNER JOIN Rewards r
+            ON r.rewardId = rr.rewardId
+        LEFT JOIN PointTransactions pt
+            ON pt.redemptionId = rr.redemptionId
+           AND pt.type = 'REDEEM'
+        ${whereClause}
+        ORDER BY rr.redeemDate DESC
+    `);
+
+    return result.recordset;
+}
 
 module.exports = {
     createRedemption,
     findRedemptionById,
     findRedemptionsByCustomer,
+    findAllRedemptions,
     findRedemptionByCode,
     deliverRedemption
 };

@@ -1,0 +1,396 @@
+/* TABS */
+.sr-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.sr-tab-btn {
+  padding: 8px 16px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* TRA CỨU MÃ ĐỔI QUÀ */
+.sr-lookup-card {
+  margin-bottom: 20px;
+  border-color: #d49b35;
+  background-color: #fffdf9;
+}
+
+.sr-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sr-title-no-margin {
+  margin: 0;
+}
+
+.sr-lookup-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: 560px;
+}
+
+.sr-lookup-input {
+  flex: 1;
+  min-width: 220px;
+  font-family: monospace;
+}
+
+.sr-lookup-result {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  border: 1px solid #e6dccf;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.sr-lookup-info-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sr-lookup-details {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.sr-lookup-code-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sr-code-strong {
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.sr-points-accent {
+  color: #8c5a32;
+}
+
+/* THANH LỌC & BẢNG */
+.sr-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.sr-filter-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sr-search-box {
+  position: relative;
+  width: 250px;
+}
+
+.sr-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.sr-search-input {
+  padding-left: 36px;
+}
+
+.sr-status-select {
+  width: 170px;
+}
+
+.sr-empty-cell {
+  text-align: center;
+  padding: 24px;
+  color: #8c7a6b;
+}
+
+.sr-code-cell {
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.sr-customer-name {
+  font-weight: 600;
+}
+
+.sr-customer-phone {
+  font-size: 12px;
+  color: #8c7a6b;
+}
+
+.sr-reward-name-cell {
+  font-weight: 600;
+  color: #261710;
+}
+
+.sr-points-cell {
+  font-weight: 700;
+  color: #8c5a32;
+}
+
+.sr-action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sr-delivered-badge {
+  font-size: 12px;
+  color: #2e6f40;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sr-deliver-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.sr-view-btn {
+  padding: 6px 9px;
+}
+
+/* ẢNH QUÀ */
+.sr-img {
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #e6dccf;
+  flex-shrink: 0;
+  display: block;
+}
+
+.sr-img.full {
+  width: 100%;
+  max-height: 170px;
+  border-radius: 10px;
+}
+
+.sr-img-placeholder {
+  border-radius: 8px;
+  background-color: #f5efe6;
+  border: 1px solid #e6dccf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8c5a32;
+  flex-shrink: 0;
+}
+
+.sr-img-placeholder.full {
+  width: 100%;
+  height: 110px;
+  border-radius: 10px;
+  display: flex;
+  font-size: 13px;
+  gap: 6px;
+}
+
+/* PHÂN TRANG */
+.sr-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f2ece3;
+  font-size: 13px;
+  color: #6e5d54;
+}
+
+.sr-page-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.sr-page-btn {
+  padding: 6px 12px;
+}
+
+/* MODAL CHI TIẾT */
+.sr-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(38, 23, 16, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.sr-modal-card {
+  width: 100%;
+  max-width: 480px;
+}
+
+.sr-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.sr-modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6e5d54;
+}
+
+.sr-modal-img-block {
+  margin-bottom: 12px;
+}
+
+.sr-modal-img-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8c7a6b;
+  margin-bottom: 6px;
+}
+
+.sr-modal-body {
+  font-size: 13px;
+  color: #4a3f3a;
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+.sr-chain-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sr-chain-confirmed {
+  color: #2e6f40;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sr-chain-pending {
+  color: #8c7a6b;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sr-txhash {
+  word-break: break-all;
+}
+
+.sr-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* TAB DANH SÁCH QUÀ (READ-ONLY) */
+.sr-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.sr-reward-card {
+  background-color: #fffdf9;
+  border: 1px solid #e6dccf;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sr-reward-card-img-wrap {
+  position: relative;
+}
+
+.sr-reward-card-img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #efe7db;
+  display: block;
+}
+
+.sr-reward-card-placeholder {
+  width: 100%;
+  height: 130px;
+  border-radius: 8px;
+  background-color: #f5efe6;
+  border: 1px solid #e6dccf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8c5a32;
+}
+
+.sr-reward-card-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #261710;
+}
+
+.sr-reward-card-desc {
+  font-size: 12px;
+  color: #6e5d54;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sr-reward-card-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed #e6dccf;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.sr-reward-card-points {
+  font-weight: 700;
+  font-size: 14px;
+  color: #8c5a32;
+}
+
+.sr-reward-card-stock {
+  color: #6e5d54;
+}
+
+.sr-reward-card-stock.out {
+  color: #b71c1c;
+  font-weight: 600;
+}

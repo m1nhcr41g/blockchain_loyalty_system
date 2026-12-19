@@ -4,7 +4,7 @@ const invoiceController = require("../controllers/invoice.controller");
 const {verifyToken,authorizeRoles} = require("../middlewares/auth.middleware");
 
 // Tất cả API Invoice chỉ STAFF được sử dụng
-router.use(verifyToken, authorizeRoles("STAFF"));
+router.use(verifyToken, authorizeRoles("STAFF", "ADMIN"));
 // Tạo hóa đơn
 router.post("/", invoiceController.createInvoice);
 // Tra cứu khách hàng theo số điện thoại cho POS

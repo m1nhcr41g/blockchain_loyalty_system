@@ -5,6 +5,8 @@ import {
   Percent,
   Coins,
   Gift,
+  Receipt,
+  PackageCheck,
   Users,
   UserCheck,
   ArrowLeftRight,
@@ -38,6 +40,8 @@ export default function AdminLayout() {
     if (path.includes('/rewards/add')) return { title: 'Thêm quà đổi thưởng', crumb: 'Quản trị / Quà đổi thưởng / Thêm mới' };
     if (path.includes('/rewards/edit')) return { title: 'Chỉnh sửa quà đổi thưởng', crumb: 'Quản trị / Quà đổi thưởng / Chỉnh sửa' };
     if (path.includes('/rewards')) return { title: 'Quà đổi thưởng', crumb: 'Quản trị / Quà đổi thưởng' };
+    if (path.includes('/invoices')) return { title: 'Hóa đơn', crumb: 'Quản trị / Hóa đơn' };
+    if (path.includes('/redemptions')) return { title: 'Đơn đổi quà', crumb: 'Quản trị / Đơn đổi quà' };
     if (path.includes('/transactions')) return { title: 'Giao dịch điểm', crumb: 'Quản trị / Giao dịch' };
     if (path.includes('/customers')) return { title: 'Khách hàng', crumb: 'Quản trị / Khách hàng' };
     if (path.includes('/staffs/add')) return { title: 'Thêm nhân viên', crumb: 'Quản trị / Nhân viên / Thêm mới' };
@@ -81,6 +85,12 @@ export default function AdminLayout() {
             </NavLink>
             <NavLink to="/admin/rewards" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
               <Gift size={18} /> Quà đổi điểm
+            </NavLink>
+            <NavLink to="/admin/invoices" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
+              <Receipt size={18} /> Hóa đơn
+            </NavLink>
+            <NavLink to="/admin/redemptions" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
+              <PackageCheck size={18} /> Đơn đổi quà
             </NavLink>
             <NavLink to="/admin/transactions" className={({ isActive }) => `menu-item ${isActive ? 'active' : ''}`}>
               <ArrowLeftRight size={18} /> Giao dịch

@@ -8,18 +8,21 @@ import {
   ShieldCheck,
   Eye,
   X,
+  List,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import redemptionApi from '../../api/redemptionApi.js';
+import rewardApi from '../../api/rewardApi.js';
 import '../admin/ProductPages.css';
+import './StaffRedemptionsPage.css';
 
 const BACKEND_URL = 'http://localhost:5000';
-const STORAGE_KEY = 'staff_redemption_delivery_history_v1';
 const itemsPerPage = 5;
 
 function formatDateTime(dateStr) {
   if (!dateStr) return '—';
-  const d = new Date(dateStr);
+  const cleaned = typeof dateStr === 'string' ? dateStr.replace(/Z$/i, '') : dateStr;
+  const d = new Date(cleaned);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleString('vi-VN', {
     day: '2-digit',
@@ -147,17 +150,6 @@ function isDeliveredStatus(item) {
   return status === 'DELIVERED' || Boolean(item?.deliveredAt);
 }
 
-function loadSavedHistory() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 function RewardImageBox({ item, size = 42, fullWidth = false }) {
   const [broken, setBroken] = useState(false);
   const name = getRewardName(item);
@@ -173,59 +165,16 @@ function RewardImageBox({ item, size = 42, fullWidth = false }) {
         src={imgSrc}
         alt={name}
         onError={() => setBroken(true)}
-        style={
-          fullWidth
-            ? {
-                width: '100%',
-                maxHeight: '170px',
-                borderRadius: '10px',
-                objectFit: 'cover',
-                border: '1px solid #e6dccf',
-                display: 'block',
-              }
-            : {
-                width: `${size}px`,
-                height: `${size}px`,
-                borderRadius: '8px',
-                objectFit: 'cover',
-                border: '1px solid #e6dccf',
-                flexShrink: 0,
-                display: 'block',
-              }
-        }
+        className={`sr-img ${fullWidth ? 'full' : ''}`}
+        style={fullWidth ? undefined : { width: `${size}px`, height: `${size}px` }}
       />
     );
   }
 
   return (
     <div
-      style={
-        fullWidth
-          ? {
-              height: '110px',
-              borderRadius: '10px',
-              backgroundColor: '#f5efe6',
-              border: '1px solid #e6dccf',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#8c5a32',
-              fontSize: '13px',
-              gap: '6px',
-            }
-          : {
-              width: `${size}px`,
-              height: `${size}px`,
-              borderRadius: '8px',
-              backgroundColor: '#f5efe6',
-              border: '1px solid #e6dccf',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#8c5a32',
-              flexShrink: 0,
-            }
-      }
+      className={`sr-img-placeholder ${fullWidth ? 'full' : ''}`}
+      style={fullWidth ? undefined : { width: `${size}px`, height: `${size}px` }}
       title={imgSrc ? `Không tải được ảnh: ${imgSrc}` : 'Chưa có ảnh quà'}
     >
       <Gift size={18} />
@@ -235,7 +184,9 @@ function RewardImageBox({ item, size = 42, fullWidth = false }) {
 }
 
 export default function StaffRedemptionsPage() {
-  const [redemptions, setRedemptions] = useState(() => loadSavedHistory());
+  const [activeTab, setActiveTab] = useState('DELIVERY'); // 'DELIVERY' | 'CATALOG'
+  const [redemptions, setRedemptions] = useState([]);
+  const [loadingList, setLoadingList] = useState(true);
 
   const [codeInput, setCodeInput] = useState('');
   const [lookupResult, setLookupResult] = useState(null);
@@ -247,17 +198,59 @@ export default function StaffRedemptionsPage() {
   const [deliveringId, setDeliveringId] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
 
-  useEffect(() => {
+  // State cho tab Danh sách quà (chỉ xem)
+  const [rewardsCatalog, setRewardsCatalog] = useState([]);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [catalogSearch, setCatalogSearch] = useState('');
+
+  const fetchAllRedemptions = async () => {
+    setLoadingList(true);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(redemptions));
-    } catch {
-      // bỏ qua lỗi quota lưu trữ
+      const res = await redemptionApi.getAll();
+      const raw = res?.data?.data ?? res?.data ?? res;
+      const list = Array.isArray(raw)
+        ? raw
+        : raw?.redemptions || raw?.items || raw?.rows || [];
+      setRedemptions(Array.isArray(list) ? list : []);
+    } catch (err) {
+      toast.error(getErrMsg(err, 'Không tải được danh sách đơn đổi quà'));
+    } finally {
+      setLoadingList(false);
     }
-  }, [redemptions]);
+  };
+
+  useEffect(() => {
+    fetchAllRedemptions();
+  }, []);
 
   useEffect(() => {
     setCurrentPage(1);
   }, [deliveryFilter, searchTerm]);
+
+  useEffect(() => {
+    if (activeTab !== 'CATALOG' || rewardsCatalog.length > 0) return;
+
+    const loadRewards = async () => {
+      setLoadingCatalog(true);
+      try {
+        const res =
+          typeof rewardApi.getPublicAll === 'function'
+            ? await rewardApi.getPublicAll()
+            : await rewardApi.getAll();
+        const raw = res?.data?.data ?? res?.data;
+        const list = Array.isArray(raw)
+          ? raw
+          : raw?.rewards || raw?.items || raw?.rows || [];
+        setRewardsCatalog(list);
+      } catch (err) {
+        toast.error(getErrMsg(err, 'Không tải được danh sách quà tặng'));
+      } finally {
+        setLoadingCatalog(false);
+      }
+    };
+
+    loadRewards();
+  }, [activeTab, rewardsCatalog.length]);
 
   const upsertRedemption = (target) => {
     if (!target) return;
@@ -386,6 +379,14 @@ export default function StaffRedemptionsPage() {
     });
   }, [redemptions, deliveryFilter, searchTerm]);
 
+  const filteredCatalog = useMemo(() => {
+    const q = catalogSearch.trim().toLowerCase();
+    if (!q) return rewardsCatalog;
+    return rewardsCatalog.filter((r) =>
+      String(getRewardName(r)).toLowerCase().includes(q)
+    );
+  }, [rewardsCatalog, catalogSearch]);
+
   const totalPages = Math.ceil(filtered.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedRedemptions = filtered.slice(startIndex, startIndex + itemsPerPage);
@@ -399,338 +400,351 @@ export default function StaffRedemptionsPage() {
 
   return (
     <div>
-      {/* Tra cứu mã đổi quà */}
-      <div
-        className="white-card"
-        style={{
-          marginBottom: '20px',
-          borderColor: '#d49b35',
-          backgroundColor: '#fffdf9',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-          <Gift size={18} color="#8c5a32" />
-          <h3 className="card-section-title" style={{ margin: 0 }}>
-            Tra cứu mã đổi quà & giao quà
-          </h3>
-        </div>
-
-        <form
-          onSubmit={handleLookupCode}
-          style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', maxWidth: '560px' }}
+      {/* Chuyển tab */}
+      <div className="sr-tabs">
+        <button
+          type="button"
+          className={`${activeTab === 'DELIVERY' ? 'btn-gold' : 'btn-outline'} sr-tab-btn`}
+          onClick={() => setActiveTab('DELIVERY')}
         >
-          <input
-            type="text"
-            className="form-control"
-            style={{ flex: 1, minWidth: '220px', fontFamily: 'monospace' }}
-            placeholder="Nhập mã đổi quà của khách (VD: RDM-2026-001)..."
-            value={codeInput}
-            onChange={(e) => setCodeInput(e.target.value)}
-          />
-          <button type="submit" className="btn-gold" disabled={lookupLoading}>
-            <Search size={16} />
-            {lookupLoading ? 'Đang tìm...' : 'Tìm mã'}
-          </button>
-        </form>
+          <PackageCheck size={15} />
+          Tra cứu & Giao quà
+        </button>
+        <button
+          type="button"
+          className={`${activeTab === 'CATALOG' ? 'btn-gold' : 'btn-outline'} sr-tab-btn`}
+          onClick={() => setActiveTab('CATALOG')}
+        >
+          <List size={15} />
+          Danh sách quà tặng
+        </button>
+      </div>
 
-        {lookupResult && (
-          <div
-            style={{
-              marginTop: '14px',
-              padding: '12px 14px',
-              borderRadius: '10px',
-              backgroundColor: '#ffffff',
-              border: '1px solid #e6dccf',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '14px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-              <RewardImageBox item={lookupResult} size={52} />
+      {activeTab === 'DELIVERY' ? (
+        <>
+          {/* Tra cứu mã đổi quà */}
+          <div className="white-card sr-lookup-card">
+            <div className="sr-section-head">
+              <Gift size={18} color="#8c5a32" />
+              <h3 className="card-section-title sr-title-no-margin">
+                Tra cứu mã đổi quà & giao quà
+              </h3>
+            </div>
 
-              <div style={{ fontSize: '13px', lineHeight: 1.65 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <strong style={{ fontFamily: 'monospace', fontSize: '14px' }}>
-                    {lookupResult.redemptionCode || `#${lookupResult.redemptionId ?? lookupResult.id}`}
-                  </strong>
-                  {renderDeliveryStatus(lookupResult)}
+            <form onSubmit={handleLookupCode} className="sr-lookup-form">
+              <input
+                type="text"
+                className="form-control sr-lookup-input"
+                placeholder="Nhập mã đổi quà của khách (VD: RDM-2026-001)..."
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value)}
+              />
+              <button type="submit" className="btn-gold" disabled={lookupLoading}>
+                <Search size={16} />
+                {lookupLoading ? 'Đang tìm...' : 'Tìm mã'}
+              </button>
+            </form>
+
+            {lookupResult && (
+              <div className="sr-lookup-result">
+                <div className="sr-lookup-info-wrap">
+                  <RewardImageBox item={lookupResult} size={52} />
+
+                  <div className="sr-lookup-details">
+                    <div className="sr-lookup-code-row">
+                      <strong className="sr-code-strong">
+                        {lookupResult.redemptionCode ||
+                          `#${lookupResult.redemptionId ?? lookupResult.id}`}
+                      </strong>
+                      {renderDeliveryStatus(lookupResult)}
+                    </div>
+                    <div>
+                      <strong>Tên quà:</strong> {getRewardName(lookupResult)}
+                    </div>
+                    <div>
+                      <strong>Khách:</strong> {getCustomerName(lookupResult)} ·{' '}
+                      <strong className="sr-points-accent">
+                        -{getPointsValue(lookupResult)} điểm
+                      </strong>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <strong>Tên quà:</strong> {getRewardName(lookupResult)}
+
+                {!isDeliveredStatus(lookupResult) && (
+                  <button
+                    type="button"
+                    className="btn-gold"
+                    disabled={
+                      !canDeliver(lookupResult) ||
+                      deliveringId === (lookupResult.redemptionId ?? lookupResult.id)
+                    }
+                    onClick={() => handleDeliverReward(lookupResult)}
+                  >
+                    <PackageCheck size={16} />
+                    {deliveringId === (lookupResult.redemptionId ?? lookupResult.id)
+                      ? 'Đang xác nhận...'
+                      : 'Confirm đã giao'}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Lịch sử giao quà */}
+          <div className="white-card">
+            <div className="sr-card-header">
+              <h3 className="card-section-title sr-title-no-margin">Lịch sử giao quà</h3>
+
+              <div className="sr-filter-group">
+                <div className="sr-search-box">
+                  <Search size={15} color="#8c7a6b" className="sr-search-icon" />
+                  <input
+                    type="text"
+                    className="form-control sr-search-input"
+                    placeholder="Tìm mã, tên khách, quà..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
                 </div>
-                <div>
-                  <strong>Khách:</strong> {getCustomerName(lookupResult)} ·{' '}
-                  <strong style={{ color: '#8c5a32' }}>-{getPointsValue(lookupResult)} điểm</strong>
-                </div>
+
+                <select
+                  className="form-control sr-status-select"
+                  value={deliveryFilter}
+                  onChange={(e) => setDeliveryFilter(e.target.value)}
+                >
+                  <option value="ALL">Tất cả trạng thái</option>
+                  <option value="NOT_DELIVERED">Chưa giao</option>
+                  <option value="DELIVERED">Đã giao</option>
+                </select>
               </div>
             </div>
 
-            {!isDeliveredStatus(lookupResult) && (
-              <button
-                type="button"
-                className="btn-gold"
-                disabled={
-                  !canDeliver(lookupResult) ||
-                  deliveringId === (lookupResult.redemptionId ?? lookupResult.id)
-                }
-                onClick={() => handleDeliverReward(lookupResult)}
-              >
-                <PackageCheck size={16} />
-                {deliveringId === (lookupResult.redemptionId ?? lookupResult.id)
-                  ? 'Đang xác nhận...'
-                  : 'Confirm đã giao'}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Lịch sử giao quà */}
-      <div className="white-card">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '12px',
-            marginBottom: '18px',
-          }}
-        >
-          <h3 className="card-section-title" style={{ margin: 0 }}>
-            Lịch sử giao quà
-          </h3>
-
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative', width: '250px' }}>
-              <Search
-                size={15}
-                color="#8c7a6b"
-                style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }}
-              />
-              <input
-                type="text"
-                className="form-control"
-                style={{ paddingLeft: '36px' }}
-                placeholder="Tìm mã, tên khách, quà..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-
-            <select
-              className="form-control"
-              style={{ width: '170px' }}
-              value={deliveryFilter}
-              onChange={(e) => setDeliveryFilter(e.target.value)}
-            >
-              <option value="ALL">Tất cả trạng thái</option>
-              <option value="NOT_DELIVERED">Chưa giao</option>
-              <option value="DELIVERED">Đã giao</option>
-            </select>
-          </div>
-        </div>
-
-        <table className="clean-table">
-          <thead>
-            <tr>
-              <th>Mã</th>
-              <th>Tên khách</th>
-              <th>Hình ảnh</th>
-              <th>Tên quà</th>
-              <th>Điểm</th>
-              <th>Trạng thái</th>
-              <th>Confirm đã giao</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedRedemptions.length === 0 ? (
-              <tr>
-                <td colSpan="7" style={{ textAlign: 'center', padding: '24px', color: '#8c7a6b' }}>
-                  Nhập mã đổi quà ở ô trên để tra cứu thông tin và xác nhận giao quà.
-                </td>
-              </tr>
-            ) : (
-              paginatedRedemptions.map((item, idx) => {
-                const id = item.redemptionId ?? item.id ?? `${startIndex}-${idx}`;
-                const delivered = isDeliveredStatus(item);
-                const ready = canDeliver(item);
-
-                return (
-                  <tr key={id}>
-                    <td style={{ fontWeight: 700, fontFamily: 'monospace' }}>
-                      {item.redemptionCode || `#${item.redemptionId ?? item.id ?? startIndex + idx + 1}`}
-                    </td>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{getCustomerName(item)}</div>
-                      {(item.customerPhone || item.phone) && (
-                        <div style={{ fontSize: '12px', color: '#8c7a6b' }}>
-                          {item.customerPhone || item.phone}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <RewardImageBox item={item} size={42} />
-                    </td>
-                    <td style={{ fontWeight: 600, color: '#261710' }}>{getRewardName(item)}</td>
-                    <td style={{ fontWeight: 700, color: '#8c5a32' }}>
-                      -{getPointsValue(item)} điểm
-                    </td>
-                    <td>{renderDeliveryStatus(item)}</td>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        {delivered ? (
-                          <span
-                            style={{
-                              fontSize: '12px',
-                              color: '#2e6f40',
-                              fontWeight: 600,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
-                            <CheckCircle2 size={15} /> Đã xác nhận
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn-gold"
-                            style={{ padding: '6px 12px', fontSize: '12px' }}
-                            disabled={!ready || deliveringId === (item.redemptionId ?? item.id)}
-                            onClick={() => handleDeliverReward(item)}
-                          >
-                            <PackageCheck size={14} />
-                            {deliveringId === (item.redemptionId ?? item.id)
-                              ? 'Đang giao...'
-                              : 'Confirm đã giao'}
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          className="btn-outline"
-                          style={{ padding: '6px 9px' }}
-                          onClick={() => setSelectedItem(item)}
-                          title="Xem chi tiết"
-                        >
-                          <Eye size={14} />
-                        </button>
-                      </div>
+            <table className="clean-table">
+              <thead>
+                <tr>
+                  <th>Mã</th>
+                  <th>Tên khách</th>
+                  <th>Hình ảnh</th>
+                  <th>Tên quà</th>
+                  <th>Điểm</th>
+                  <th>Trạng thái</th>
+                  <th>Confirm đã giao</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loadingList ? (
+                  <tr>
+                    <td colSpan="7" className="sr-empty-cell">
+                      Đang tải danh sách đơn đổi quà từ hệ thống...
                     </td>
                   </tr>
-                );
-              })
+                ) : paginatedRedemptions.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" className="sr-empty-cell">
+                      Chưa có đơn đổi quà nào.
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedRedemptions.map((item, idx) => {
+                    const id = item.redemptionId ?? item.id ?? `${startIndex}-${idx}`;
+                    const delivered = isDeliveredStatus(item);
+                    const ready = canDeliver(item);
+
+                    return (
+                      <tr key={id}>
+                        <td className="sr-code-cell">
+                          {item.redemptionCode ||
+                            `#${item.redemptionId ?? item.id ?? startIndex + idx + 1}`}
+                        </td>
+                        <td>
+                          <div className="sr-customer-name">{getCustomerName(item)}</div>
+                          {(item.customerPhone || item.phone) && (
+                            <div className="sr-customer-phone">
+                              {item.customerPhone || item.phone}
+                            </div>
+                          )}
+                        </td>
+                        <td>
+                          <RewardImageBox item={item} size={42} />
+                        </td>
+                        <td className="sr-reward-name-cell">{getRewardName(item)}</td>
+                        <td className="sr-points-cell">-{getPointsValue(item)} điểm</td>
+                        <td>{renderDeliveryStatus(item)}</td>
+                        <td>
+                          <div className="sr-action-group">
+                            {delivered ? (
+                              <span className="sr-delivered-badge">
+                                <CheckCircle2 size={15} /> Đã xác nhận
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn-gold sr-deliver-btn"
+                                disabled={!ready || deliveringId === (item.redemptionId ?? item.id)}
+                                onClick={() => handleDeliverReward(item)}
+                              >
+                                <PackageCheck size={14} />
+                                {deliveringId === (item.redemptionId ?? item.id)
+                                  ? 'Đang giao...'
+                                  : 'Confirm đã giao'}
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              className="btn-outline sr-view-btn"
+                              onClick={() => setSelectedItem(item)}
+                              title="Xem chi tiết"
+                            >
+                              <Eye size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+
+            {totalPages > 1 && (
+              <div className="sr-pagination">
+                <div>
+                  Hiển thị <strong>{startIndex + 1}</strong> -{' '}
+                  <strong>{Math.min(startIndex + itemsPerPage, filtered.length)}</strong> trên tổng{' '}
+                  <strong>{filtered.length}</strong> phiếu
+                </div>
+
+                <div className="sr-page-btns">
+                  <button
+                    className="btn-outline sr-page-btn"
+                    disabled={currentPage === 1}
+                    onClick={() => setCurrentPage((prev) => prev - 1)}
+                  >
+                    Trước
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((page) => (
+                    <button
+                      key={page}
+                      className={`${currentPage === page ? 'btn-gold' : 'btn-outline'} sr-page-btn`}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </button>
+                  ))}
+
+                  <button
+                    className="btn-outline sr-page-btn"
+                    disabled={currentPage === totalPages}
+                    onClick={() => setCurrentPage((prev) => prev + 1)}
+                  >
+                    Sau
+                  </button>
+                </div>
+              </div>
             )}
-          </tbody>
-        </table>
+          </div>
+        </>
+      ) : (
+        /* TAB DANH SÁCH QUÀ TẶNG (CHỈ XEM) */
+        <div className="white-card">
+          <div className="sr-card-header">
+            <h3 className="card-section-title sr-title-no-margin">
+              Danh sách quà tặng (Chỉ xem)
+            </h3>
 
-        {totalPages > 1 && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginTop: '20px',
-              paddingTop: '16px',
-              borderTop: '1px solid #f2ece3',
-              fontSize: '13px',
-              color: '#6e5d54',
-            }}
-          >
-            <div>
-              Hiển thị <strong>{startIndex + 1}</strong> -{' '}
-              <strong>{Math.min(startIndex + itemsPerPage, filtered.length)}</strong> trên tổng{' '}
-              <strong>{filtered.length}</strong> phiếu
-            </div>
-
-            <div style={{ display: 'flex', gap: '6px' }}>
-              <button
-                className="btn-outline"
-                style={{ padding: '6px 12px' }}
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((prev) => prev - 1)}
-              >
-                Trước
-              </button>
-
-              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((page) => (
-                <button
-                  key={page}
-                  className={currentPage === page ? 'btn-gold' : 'btn-outline'}
-                  style={{ padding: '6px 12px' }}
-                  onClick={() => setCurrentPage(page)}
-                >
-                  {page}
-                </button>
-              ))}
-
-              <button
-                className="btn-outline"
-                style={{ padding: '6px 12px' }}
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((prev) => prev + 1)}
-              >
-                Sau
-              </button>
+            <div className="sr-search-box">
+              <Search size={15} color="#8c7a6b" className="sr-search-icon" />
+              <input
+                type="text"
+                className="form-control sr-search-input"
+                placeholder="Tìm tên quà..."
+                value={catalogSearch}
+                onChange={(e) => setCatalogSearch(e.target.value)}
+              />
             </div>
           </div>
-        )}
-      </div>
+
+          {loadingCatalog ? (
+            <div className="sr-empty-cell">Đang tải danh sách quà tặng...</div>
+          ) : filteredCatalog.length === 0 ? (
+            <div className="sr-empty-cell">Không tìm thấy quà tặng nào.</div>
+          ) : (
+            <div className="sr-catalog-grid">
+              {filteredCatalog.map((reward) => {
+                const imgSrc = getImageUrl(getRewardImage(reward));
+                const stock = Number(reward.quantity ?? reward.stock ?? 0);
+                const points = getPointsValue(reward);
+
+                return (
+                  <div key={reward.rewardId ?? reward.id} className="sr-reward-card">
+                    <div className="sr-reward-card-img-wrap">
+                      {imgSrc ? (
+                        <img
+                          src={imgSrc}
+                          alt={getRewardName(reward)}
+                          className="sr-reward-card-img"
+                        />
+                      ) : (
+                        <div className="sr-reward-card-placeholder">
+                          <Gift size={26} />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="sr-reward-card-title">{getRewardName(reward)}</div>
+
+                    {reward.description && (
+                      <div className="sr-reward-card-desc">{reward.description}</div>
+                    )}
+
+                    <div className="sr-reward-card-footer">
+                      <span className="sr-reward-card-points">{points} điểm</span>
+                      <span className={`sr-reward-card-stock ${stock <= 0 ? 'out' : ''}`}>
+                        {stock > 0 ? `Còn: ${stock}` : 'Hết quà'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Modal chi tiết */}
       {selectedItem && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(38, 23, 16, 0.45)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-            zIndex: 50,
-          }}
-        >
-          <div className="white-card" style={{ width: '100%', maxWidth: '480px' }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '14px',
-              }}
-            >
-              <h3 className="card-section-title" style={{ margin: 0 }}>
+        <div className="sr-modal-overlay">
+          <div className="white-card sr-modal-card">
+            <div className="sr-modal-header">
+              <h3 className="card-section-title sr-title-no-margin">
                 Chi tiết giao quà —{' '}
-                {selectedItem.redemptionCode || `#${selectedItem.redemptionId ?? selectedItem.id}`}
+                {selectedItem.redemptionCode ||
+                  `#${selectedItem.redemptionId ?? selectedItem.id}`}
               </h3>
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6e5d54' }}
+                className="sr-modal-close"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div style={{ marginBottom: '12px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#8c7a6b', marginBottom: '6px' }}>
-                Hình ảnh quà
-              </div>
+            <div className="sr-modal-img-block">
+              <div className="sr-modal-img-label">Hình ảnh quà</div>
               <RewardImageBox item={selectedItem} fullWidth />
             </div>
 
-            <div style={{ fontSize: '13px', color: '#4a3f3a', marginBottom: '16px', lineHeight: 1.7 }}>
+            <div className="sr-modal-body">
               <div>
                 <strong>Tên quà:</strong> {getRewardName(selectedItem)}
               </div>
               <div>
                 <strong>Mã:</strong>{' '}
-                {selectedItem.redemptionCode || `#${selectedItem.redemptionId ?? selectedItem.id}`}
+                {selectedItem.redemptionCode ||
+                  `#${selectedItem.redemptionId ?? selectedItem.id}`}
               </div>
               <div>
                 <strong>Tên khách:</strong> {getCustomerName(selectedItem)}
@@ -743,33 +757,34 @@ export default function StaffRedemptionsPage() {
                 {isDeliveredStatus(selectedItem) ? 'Đã giao' : 'Chưa giao'}
               </div>
               <div>
-                <strong>Thời gian tạo:</strong> {formatDateTime(selectedItem.createdAt)}
+                <strong>Thời gian tạo:</strong>{' '}
+                {formatDateTime(selectedItem.redeemDate || selectedItem.createdAt)}
               </div>
               {selectedItem.deliveredAt && (
                 <div>
                   <strong>Thời gian giao:</strong> {formatDateTime(selectedItem.deliveredAt)}
                 </div>
               )}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div className="sr-chain-row">
                 <strong>Blockchain:</strong>
                 {isBlockchainConfirmed(selectedItem) ? (
-                  <span style={{ color: '#2e6f40', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span className="sr-chain-confirmed">
                     <ShieldCheck size={14} /> Đã xác nhận
                   </span>
                 ) : (
-                  <span style={{ color: '#8c7a6b', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span className="sr-chain-pending">
                     <Clock size={14} /> Chờ xác nhận
                   </span>
                 )}
               </div>
               {selectedItem.txHash && (
-                <div style={{ wordBreak: 'break-all' }}>
+                <div className="sr-txhash">
                   <strong>Tx Hash:</strong> {selectedItem.txHash}
                 </div>
               )}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+            <div className="sr-modal-footer">
               {!isDeliveredStatus(selectedItem) && (
                 <button
                   type="button"

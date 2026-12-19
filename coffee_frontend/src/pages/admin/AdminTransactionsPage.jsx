@@ -15,6 +15,38 @@ import Swal from 'sweetalert2';
 import { transactionApi } from '../../api/transactionApi';
 import { shortenHash, formatDateTime } from '../../utils/format';
 
+function getTxPoints(tx) {
+  return Number(tx?.points ?? tx?.point ?? tx?.totalPoint ?? tx?.pointAmount ?? 0);
+}
+
+function formatTxTime(tx) {
+  const raw =
+    tx?.createdAt ||
+    tx?.transactionDate ||
+    tx?.timestamp ||
+    tx?.updatedAt ||
+    null;
+
+  if (!raw) return '—';
+
+  // Nếu chuỗi có đuôi 'Z' (giờ local bị gắn nhầm UTC), bỏ 'Z' đi để không bị cộng thêm 7 tiếng
+  const cleaned = typeof raw === 'string' ? raw.replace(/Z$/i, '') : raw;
+  const d = new Date(cleaned);
+  if (Number.isNaN(d.getTime())) {
+    return typeof formatDateTime === 'function' ? formatDateTime(raw) : '—';
+  }
+
+  return d.toLocaleString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+}
+
 export default function AdminTransactionsPage() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,8 +64,15 @@ export default function AdminTransactionsPage() {
       if (statusFilter) params.status = statusFilter;
       if (typeFilter) params.type = typeFilter;
       const res = await transactionApi.getAll(params);
-      const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
-      setTransactions(list);
+      const payload = res?.data?.data ?? res?.data ?? res;
+      const list = Array.isArray(payload)
+        ? payload
+        : payload?.transactions ||
+          payload?.items ||
+          payload?.rows ||
+          payload?.data ||
+          [];
+      setTransactions(Array.isArray(list) ? list : []);
     } catch (err) {
       toast.error(err?.message || 'Không thể tải danh sách giao dịch');
     } finally {
@@ -64,7 +103,7 @@ export default function AdminTransactionsPage() {
   const handleRetry = async (tx) => {
     const confirm = await Swal.fire({
       title: 'Gửi lại giao dịch điểm?',
-      text: `Hệ thống sẽ thực hiện đồng bộ lại ${tx.points} điểm cho giao dịch này.`,
+      text: `Hệ thống sẽ thực hiện đồng bộ lại ${getTxPoints(tx)} điểm cho giao dịch này.`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#D97706',
@@ -98,7 +137,7 @@ export default function AdminTransactionsPage() {
 
   const totalPoints = transactions
     .filter((t) => t.status === 'SUCCESS')
-    .reduce((sum, t) => sum + Number(t.points || 0), 0);
+    .reduce((sum, t) => sum + getTxPoints(t), 0);
   const successCount = transactions.filter((t) => t.status === 'SUCCESS').length;
   const failedCount = transactions.filter((t) => t.status === 'FAILED').length;
 
@@ -149,7 +188,9 @@ export default function AdminTransactionsPage() {
         <div className="bg-white rounded-2xl p-5 border border-[#EFE6DD] shadow-sm flex items-center justify-between">
           <div>
             <p className="text-sm text-[#795548]">Tổng điểm đã xác thực</p>
-            <p className="text-2xl font-bold text-[#3E2723] mt-1">{totalPoints.toLocaleString()} PTS</p>
+            <p className="text-2xl font-bold text-[#3E2723] mt-1">
+              {totalPoints.toLocaleString('vi-VN')} PTS
+            </p>
           </div>
           <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
             <Coins className="w-6 h-6" />
@@ -246,7 +287,7 @@ export default function AdminTransactionsPage() {
                   filteredList.map((tx) => (
                     <tr key={tx.id} className="hover:bg-[#FDF9F5] transition">
                       <td className="py-3.5 px-4 text-xs text-[#6D4C41] whitespace-nowrap">
-                        {formatDateTime(tx.createdAt)}
+                        {formatTxTime(tx)}
                       </td>
                       <td className="py-3.5 px-4 font-medium text-[#3E2723]">
                         {tx.customerName || 'Khách hàng thành viên'}
@@ -264,7 +305,7 @@ export default function AdminTransactionsPage() {
                       </td>
                       <td className="py-3.5 px-4 font-semibold whitespace-nowrap">
                         <span className={tx.type === 'EARN' ? 'text-emerald-700' : 'text-amber-700'}>
-                          {tx.type === 'EARN' ? `+${tx.points}` : `-${tx.points}`} PTS
+                          {tx.type === 'EARN' ? `+${getTxPoints(tx)}` : `-${getTxPoints(tx)}`} PTS
                         </span>
                       </td>
                       <td className="py-3.5 px-4">
@@ -346,7 +387,7 @@ export default function AdminTransactionsPage() {
                     <div className="p-2.5 rounded-xl bg-[#FDFBF7] border border-[#EFE6DD]">
                       <p className="text-xs text-[#8D6E63]">Điểm ghi nhận</p>
                       <p className="font-bold text-[#3E2723] mt-0.5">
-                        {verifyData.points ?? verifyData.transaction?.points ?? '—'} PTS
+                        {getTxPoints(verifyData.transaction || verifyData)} PTS
                       </p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-[#FDFBF7] border border-[#EFE6DD]">
@@ -358,7 +399,7 @@ export default function AdminTransactionsPage() {
                   <div>
                     <p className="text-xs text-[#8D6E63]">Thời điểm ghi nhận</p>
                     <p className="text-xs font-medium text-[#3E2723] mt-0.5">
-                      {formatDateTime(verifyData.createdAt || verifyData.transaction?.createdAt)}
+                      {formatTxTime(verifyData.transaction || verifyData)}
                     </p>
                   </div>
                 </div>

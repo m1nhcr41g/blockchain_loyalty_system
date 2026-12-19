@@ -28,6 +28,11 @@ async function getMyRedemptions(customerId) {
     return await redemptionRepository.findRedemptionsByCustomer(customerId);
 }
 
+// MỚI: ADMIN & STAFF xem toàn bộ danh sách đơn đổi quà
+async function getAllRedemptions(query = {}) {
+    return await redemptionRepository.findAllRedemptions(query);
+}
+
 // Nhân viên tra cứu bằng mã đổi quà
 async function getRedemptionByCode(redemptionCode) {
     if (!redemptionCode) {
@@ -36,17 +41,17 @@ async function getRedemptionByCode(redemptionCode) {
     const redemption =
         await redemptionRepository.findRedemptionByCode(redemptionCode);
     if (!redemption) {
-        throw createError("Không tìm thấy phiếu đổi quà","REDEMPTION_NOT_FOUND");
+        throw createError("Không tìm thấy phiếu đổi quà", "REDEMPTION_NOT_FOUND");
     }
     return redemption;
 }
 
 async function deliverRedemption(redemptionId, staffId) {
     if (!redemptionId) {
-        throw createError("redemptionId là bắt buộc","REDEMPTION_ID_REQUIRED");
+        throw createError("redemptionId là bắt buộc", "REDEMPTION_ID_REQUIRED");
     }
     if (!staffId) {
-        throw createError("staffId là bắt buộc","STAFF_ID_REQUIRED");
+        throw createError("staffId là bắt buộc", "STAFF_ID_REQUIRED");
     }
     return await redemptionRepository.deliverRedemption(
         redemptionId,
@@ -57,6 +62,7 @@ async function deliverRedemption(redemptionId, staffId) {
 module.exports = {
     createRedemption,
     getMyRedemptions,
+    getAllRedemptions,
     getRedemptionByCode,
     deliverRedemption
 };

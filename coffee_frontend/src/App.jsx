@@ -16,7 +16,6 @@ import StaffFormPage from './pages/admin/StaffFormPage';
 import AdminTransactionsPage from './pages/admin/AdminTransactionsPage';
 
 import StaffLayout from './layouts/StaffLayout';
-import StaffPosLayout from './layouts/StaffPosLayout';
 import StaffPosPage from './pages/staff/StaffPosPage';
 import StaffInvoicesPage from './pages/staff/StaffInvoicesPage';
 import StaffRedemptionsPage from './pages/staff/StaffRedemptionsPage';
@@ -69,14 +68,7 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
 
           {/* Khu vực Admin với Sidebar & Nội dung */}
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute allowedRoles={['ADMIN']}>
-                <AdminLayout />
-              </ProtectedRoute>
-            }
-          >
+          <Route  path="/admin"  element={  <ProtectedRoute allowedRoles={['ADMIN']}>  <AdminLayout />  </ProtectedRoute>  }  >
             <Route index element={<Navigate to="/admin/products" replace />} />
             <Route path="products" element={<ProductManagePage />} />
             <Route path="products/add" element={<ProductFormPage />} />
@@ -92,44 +84,22 @@ function App() {
             <Route path="staffs" element={<StaffManagePage />} />
             <Route path="staffs/add" element={<StaffFormPage />} />
             <Route path="staffs/edit/:id" element={<StaffFormPage />} />
+            <Route path="invoices" element={<StaffInvoicesPage />} />
+            <Route path="redemptions" element={<StaffRedemptionsPage />} />
             <Route path="transactions" element={<AdminTransactionsPage />} />
           </Route>
 
-          {/* Khu vực Staff POS - Ẩn sidebar */}
-          <Route
-            path="/staff"
-            element={
-              <ProtectedRoute allowedRoles={['STAFF', 'ADMIN']}>
-                <StaffPosLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route path="pos" element={<StaffPosPage />} />
-          </Route>
 
           {/* Khu vực Staff quản lý hóa đơn & đổi quà - Có sidebar */}
-          <Route
-            path="/staff"
-            element={
-              <ProtectedRoute allowedRoles={['STAFF', 'ADMIN']}>
-                <StaffLayout />
-              </ProtectedRoute>
-            }
-          >
+          <Route path="/staff"  element={  <ProtectedRoute allowedRoles={['STAFF', 'ADMIN']}>  <StaffLayout />  </ProtectedRoute>  }  >
             <Route index element={<StaffRedemptionsPage />} />
+            <Route path="pos" element={<StaffPosPage />} />
             <Route path="invoices" element={<StaffInvoicesPage />} />
             <Route path="redemptions" element={<StaffRedemptionsPage />} />
           </Route>
 
           {/* Khu vực Customer */}
-          <Route
-            path="/customer"
-            element={
-              <ProtectedRoute allowedRoles={['CUSTOMER']}>
-                <CustomerLayout />
-              </ProtectedRoute>
-            }
-          >
+          <Route  path="/customer" element={  <ProtectedRoute allowedRoles={['CUSTOMER']}> <CustomerLayout /> </ProtectedRoute> } >
             <Route index element={<Navigate to="/customer/profile" replace />} />
             <Route path="profile" element={<CustomerProfilePage />} />
             <Route path="rewards" element={<CustomerRewardsPage />} />
